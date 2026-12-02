@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0c0f" />
+    <meta
+      name="description"
+      content="Comece com um celular, publique conteúdo e construa o império da sua mídia."
+    />
+    <meta property="og:title" content="Average Clicker Game" />
+    <meta
+      property="og:description"
+      content="Do zero ao topo do feed. Um jogo idle sobre criar conteúdo, montar uma equipe e viralizar."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Average Clicker Game</title>
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="icon-trending" viewBox="0 0 24 24">
+        <path d="m3 17 6-6 4 4 8-8" />
+        <path d="M15 7h6v6" />
+      </symbol>
+      <symbol id="icon-mouse" viewBox="0 0 24 24">
+        <path d="m4 3 7.5 17 2.2-6.8L20 11 4 3Z" />
+        <path d="m13 13 5 5" />
+      </symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24">
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+        <path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" />
+      </symbol>
+      <symbol id="icon-volume" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />
+      </symbol>
+      <symbol id="icon-volume-x" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H2v6h4l5 4V5ZM16 9l5 5M21 9l-5 5" />
+      </symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol id="icon-zap" viewBox="0 0 24 24">
+        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6" />
+      </symbol>
+      <symbol id="icon-smartphone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="2" />
+        <path d="M10 18h4" />
+      </symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24">
+        <path d="M14.5 4 16 7h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4l1.5-3h5Z" />
+        <circle cx="12" cy="14" r="4" />
+      </symbol>
+      <symbol id="icon-mic" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="12" rx="3" />
+        <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
+      </symbol>
+      <symbol id="icon-building" viewBox="0 0 24 24">
+        <path d="M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2" />
+      </symbol>
+      <symbol id="icon-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="icon-scissors" viewBox="0 0 24 24">
+        <circle cx="6" cy="7" r="3" />
+        <circle cx="6" cy="17" r="3" />
+        <path d="m8.5 8.5 12 5.5M8.5 15.5 20 10M14 12l-2.5 1.5" />
+      </symbol>
+      <symbol id="icon-megaphone" viewBox="0 0 24 24">
+        <path d="m3 11 17-7-3 16-5-5-5 2v-5l-4-1Z" />
+        <path d="m8 14-1 6h4l2-5" />
+      </symbol>
+      <symbol id="icon-clapper" viewBox="0 0 24 24">
+        <path d="M3 8h18v12H3zM3 8l2-5 16 3-1 4M7 3l3 5M12 4l3 5" />
+      </symbol>
+      <symbol id="icon-network" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="6" rx="1" />
+        <rect x="2" y="16" width="6" height="6" rx="1" />
+        <rect x="16" y="16" width="6" height="6" rx="1" />
+        <path d="M12 8v4M5 16v-2h14v2" />
+      </symbol>
+      <symbol id="icon-sparkles" viewBox="0 0 24 24">
+        <path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15ZM19 13l.8 2.2L22 16l-2.2.8L19 19l-.8-2.2L16 16l2.2-.8L19 13Z" />
+      </symbol>
+    </svg>
+
+    <div class="ambient ambient--one"></div>
+    <div class="ambient ambient--two"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Average Clicker Game — início">
+          <span class="brand__name">Average</span>
+          <span class="brand__media">Clicker Game</span>
+        </a>
+        <div class="topbar__actions">
+          <span class="save-status" id="save-status">
+            <span class="save-status__dot"></span>
+            <span id="save-label">Progresso salvo</span>
+          </span>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="Desativar som">
+            <svg class="icon"><use id="sound-icon" href="#icon-volume"></use></svg>
+          </button>
+          <button class="icon-button" id="reset-open" type="button" aria-label="Reiniciar jogo">
+            <svg class="icon"><use href="#icon-reset"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> Central do criador <span>•</span> Temporada 01</p>
+            <h1>Do zero ao <em>topo do feed.</em></h1>
+          </div>
+          <p class="page-heading__copy">
+            Publique conteúdo, transforme views em estrutura e construa a maior mídia do país.
+          </p>
+        </section>
+
+        <section class="stats-grid" aria-label="Estatísticas do canal">
+          <article class="stat-card stat-card--primary">
+            <div class="stat-card__top">
+              <span>Views disponíveis</span>
+              <span class="stat-card__icon"><svg class="icon"><use href="#icon-eye"></use></svg></span>
+            </div>
+            <strong id="views">0</strong>
+            <small>Sua moeda para crescer</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span>Produção automática</span>
+              <span class="stat-card__icon"><svg class="icon"><use href="#icon-trending"></use></svg></span>
+            </div>
+            <strong id="per-second">0</strong>
+            <small>views por segundo</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span>Força do clique</span>
+              <span class="stat-card__icon"><svg class="icon"><use href="#icon-mouse"></use></svg></span>
+            </div>
+            <strong id="per-click">1</strong>
+            <small>views por publicação</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span>Alcance total</span>
+              <span class="stat-card__icon"><svg class="icon"><use href="#icon-users"></use></svg></span>
+            </div>
+            <strong id="total-views">0</strong>
+            <small id="total-clicks">0 publicações</small>
+          </article>
+        </section>
+
+        <div class="game-layout">
+          <div class="game-layout__main">
+            <section class="studio-card" id="studio-card">
+              <div class="studio-card__grid" aria-hidden="true"></div>
+              <div class="studio-card__header">
+                <span class="status-pill"><span class="live-dot"></span> Canal no ar</span>
+                <span class="viral-hint"><svg class="icon"><use href="#icon-zap"></use></svg> 5% de chance de viralizar</span>
+              </div>
+
+              <div class="click-stage" id="click-stage">
+                <div class="click-stage__ring click-stage__ring--outer" aria-hidden="true"></div>
+                <div class="click-stage__ring click-stage__ring--inner" aria-hidden="true"></div>
+                <button class="publish-button" id="publish-button" type="button" aria-label="Publicar conteúdo e ganhar views">
+                  <span class="publish-button__shine" aria-hidden="true"></span>
+                  <svg class="publish-button__play icon"><use href="#icon-play"></use></svg>
+                  <span class="publish-button__label">Criar</span>
+                  <span class="publish-button__value" id="click-value">+1 view</span>
+                </button>
+              </div>
+
+              <p class="keyboard-hint">Clique no botão ou pressione <kbd>espaço</kbd> para criar</p>
+
+              <div class="rank-card">
+                <div class="rank-card__icon"><svg class="icon"><use href="#icon-trophy"></use></svg></div>
+                <div class="rank-card__content">
+                  <div class="rank-card__labels">
+                    <div>
+                      <small>Seu momento</small>
+                      <strong id="rank-name">Canal de Garagem</strong>
+                    </div>
+                    <span id="rank-next">Próximo: Criador em Alta</span>
+                  </div>
+                  <div class="progress-track"><span id="rank-progress"></span></div>
+                  <small class="rank-card__progress-label" id="rank-progress-label">0 / 2,5 mil views</small>
+                </div>
+              </div>
+            </section>
+
+            <section class="achievements-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Sua estante</p>
+                  <h2>Conquistas</h2>
+                </div>
+                <span class="bonus-pill" id="achievement-bonus">+0% produção</span>
+              </div>
+              <div class="achievements-grid" id="achievements-grid"></div>
+            </section>
+          </div>
+
+          <aside class="shop-card">
+            <div class="shop-card__header">
+              <p class="eyebrow">Invista nas views</p>
+              <h2>Central de produção</h2>
+              <p>Equipe gera views sozinha. Equipamento melhora cada clique.</p>
+            </div>
+
+            <div class="shop-tabs" role="tablist" aria-label="Categorias de melhorias">
+              <button class="shop-tab is-active" id="tab-equipment" type="button" role="tab" aria-selected="true" data-tab="equipment">
+                <svg class="icon"><use href="#icon-camera"></use></svg> Equipamento
+              </button>
+              <button class="shop-tab" id="tab-team" type="button" role="tab" aria-selected="false" data-tab="team">
+                <svg class="icon"><use href="#icon-users"></use></svg> Equipe
+              </button>
+            </div>
+
+            <div class="buy-amount" aria-label="Quantidade de compra">
+              <span>Comprar</span>
+              <div>
+                <button type="button" class="is-active" data-amount="1">1x</button>
+                <button type="button" data-amount="10">10x</button>
+                <button type="button" data-amount="max">Máx.</button>
+              </div>
+            </div>
+
+            <div class="upgrade-list" id="upgrade-list" role="tabpanel"></div>
+            <p class="shop-card__footer"><svg class="icon"><use href="#icon-sparkles"></use></svg> Cada conquista acelera sua equipe em 5%.</p>
+          </aside>
+        </div>
+      </main>
+
+      <footer>
+        <span>Average Clicker Game © <span id="year"></span></span>
+        <span>Feito para quem transforma ideias em conteúdo.</span>
+      </footer>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+    <dialog class="modal" id="offline-modal">
+      <div class="modal__icon"><svg class="icon"><use href="#icon-clock"></use></svg></div>
+      <p class="eyebrow">Enquanto você estava fora</p>
+      <h2>Sua equipe não parou.</h2>
+      <p>Seu time continuou publicando e guardou metade da produção para você.</p>
+      <strong class="modal__reward" id="offline-reward">+0 views</strong>
+      <button class="primary-button" id="offline-claim" type="button">Coletar views</button>
+    </dialog>
+
+    <dialog class="modal modal--small" id="reset-modal">
+      <div class="modal__icon modal__icon--danger"><svg class="icon"><use href="#icon-reset"></use></svg></div>
+      <h2>Recomeçar do zero?</h2>
+      <p>Todo o progresso, equipe e conquistas serão apagados. Essa ação não pode ser desfeita.</p>
+      <div class="modal__actions">
+        <button class="secondary-button" id="reset-cancel" type="button">Continuar jogando</button>
+        <button class="danger-button" id="reset-confirm" type="button">Apagar progresso</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
