@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Guaçu Grill">
+  <rect width="64" height="64" rx="10" fill="#151412"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#C49A5A" stroke-width="1.5"/>
+  <path fill="#C49A5A" fill-rule="evenodd" clip-rule="evenodd" d="M32 9c0 0-15 13.4-15 26.6C17 44.8 23.7 52 32 52s15-7.2 15-16.4c0-5.6-2.6-10.6-6.2-14.2-.4 4.4-2.8 7.6-5.9 9.2C36.2 23 34.6 15 32 9Zm0 25.5c0 0-6.2 6.3-6.2 10.8 0 3.6 2.8 6.4 6.2 6.4s6.2-2.8 6.2-6.4c0-4.5-6.2-10.8-6.2-10.8Z"/>
+</svg>

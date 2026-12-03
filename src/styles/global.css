@@ -1,0 +1,316 @@
+@import 'tailwindcss';
+
+/* ──────────────────────────────────────────────────────────────
+   Identidade visual — Guaçu Grill
+   Paleta: preto carvão · marrom escuro · dourado envelhecido · bege quente
+   ────────────────────────────────────────────────────────────── */
+@theme {
+  --color-coal: #151412;
+  --color-coal-soft: #1b1916;
+  --color-coal-raised: #24211c;
+  --color-umber: #30231b;
+  --color-gold: #c49a5a;
+  --color-gold-light: #d9b97f;
+  --color-gold-deep: #8f6c38;
+  --color-sand: #e9ddc9;
+
+  --font-display: 'Cormorant Variable', 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-display-xl: clamp(2.6rem, 6.1vw, 6.5rem);
+  --text-display-xl--line-height: 0.98;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-lg: clamp(2.15rem, 4.4vw, 4.6rem);
+  --text-display-lg--line-height: 1.02;
+  --text-display-lg--letter-spacing: -0.015em;
+  --text-display-md: clamp(1.7rem, 2.7vw, 2.75rem);
+  --text-display-md--line-height: 1.08;
+  --text-display-sm: clamp(1.35rem, 1.7vw, 1.75rem);
+  --text-display-sm--line-height: 1.18;
+  --text-eyebrow: 0.72rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.32em;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+@layer base {
+  :root {
+    --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
+    --container: 100rem;
+    --header-h: 5rem;
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--color-coal);
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    overflow-x: clip;
+    background-color: var(--color-coal);
+    color: var(--color-sand);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-coal);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  picture {
+    display: block;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* ── Utilitários de layout ─────────────────────────────────── */
+@layer components {
+  .container-x {
+    width: min(100% - (var(--gutter) * 2), var(--container));
+    margin-inline: auto;
+  }
+
+  .eyebrow {
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  /* Linha fina que se desenha da esquerda para a direita */
+  .hairline {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-sand) 24%, transparent) 12%,
+      color-mix(in oklab, var(--color-sand) 24%, transparent) 88%,
+      transparent
+    );
+  }
+
+  /* Sublinhado animado (transformação de background-size, sem reflow) */
+  .link-underline {
+    padding-bottom: 0.2em;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0% 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition:
+      background-size 0.65s var(--ease-expo),
+      color 0.3s ease;
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Texto vazado (marquee) */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--color-gold) 60%, transparent);
+  }
+
+  /* Detalhe dourado: cantoneiras */
+  .corner-frame {
+    position: relative;
+  }
+
+  .corner-frame::before,
+  .corner-frame::after {
+    content: '';
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    transition: transform 0.9s var(--ease-expo);
+  }
+
+  .corner-frame::before {
+    top: 0;
+    left: 0;
+    border-top: 1px solid var(--color-gold);
+    border-left: 1px solid var(--color-gold);
+    transform: translate(-0.5rem, -0.5rem);
+  }
+
+  .corner-frame::after {
+    right: 0;
+    bottom: 0;
+    border-right: 1px solid var(--color-gold);
+    border-bottom: 1px solid var(--color-gold);
+    transform: translate(0.5rem, 0.5rem);
+  }
+
+  .corner-frame:hover::before,
+  .corner-frame:hover::after {
+    transform: translate(0, 0);
+  }
+}
+
+/* ── Galeria: grid assimétrico ─────────────────────────────── */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gallery-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* Unidade de linha proporcional à largura do container (limite para ultrawide) */
+    grid-auto-rows: min(4.2vw, 4.4rem);
+    gap: 1.25rem;
+  }
+
+  .gallery-item {
+    grid-column: span var(--c, 4) / span var(--c, 4);
+    grid-row: span var(--r, 5) / span var(--r, 5);
+  }
+}
+
+/* ── Textura de grão (detalhe cinematográfico) ─────────────── */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.95 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 767px) {
+  .grain-overlay {
+    display: none;
+  }
+}
+
+/* ── Movimentos contínuos (pausados com prefers-reduced-motion) */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.75rem, 0);
+  }
+}
+
+@keyframes drift-x {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.25rem, 0, 0);
+  }
+}
+
+@keyframes cue-down {
+  0% {
+    transform: translate3d(0, -110%, 0);
+  }
+  100% {
+    transform: translate3d(0, 220%, 0);
+  }
+}
+
+@keyframes ember-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 34s linear infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+.animate-drift-x {
+  animation: drift-x 13s ease-in-out infinite;
+}
+
+.animate-cue-down {
+  animation: cue-down 2.2s var(--ease-soft) infinite;
+}
+
+.animate-ember-glow {
+  animation: ember-glow 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-spin-slow,
+  .animate-float-slow,
+  .animate-drift-x,
+  .animate-cue-down,
+  .animate-ember-glow {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

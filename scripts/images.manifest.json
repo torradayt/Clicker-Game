@@ -1,0 +1,371 @@
+{
+  "$comment": "Manifesto de mídia. Todas as fotografias são reais, obtidas no Unsplash sob a Unsplash License (uso comercial permitido, sem necessidade de permissão). Nenhuma imagem foi gerada por IA. As imagens são referências gastronômicas e NÃO retratam o estabelecimento.",
+  "license": {
+    "name": "Unsplash License",
+    "url": "https://unsplash.com/license",
+    "summary": "Uso gratuito para fins comerciais e não comerciais; sem necessidade de permissão ou atribuição (atribuição apreciada). Proibido vender as imagens sem modificação significativa."
+  },
+  "images": [
+    {
+      "id": "hero",
+      "role": "hero",
+      "source": "image-search/unsplash-meat-grill-fire-3.jpg",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ],
+      "alt": "Carnes assando sobre a brasa, com o brilho do fogo e fumaça — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Meat on grill",
+        "author": "Emerson Vieira",
+        "profile": "https://unsplash.com/@emersonvieira",
+        "page": "https://unsplash.com/photos/meat-on-grill-RO6Ke69Szhg",
+        "unsplashId": "photo-1558030137-a56c1b004fa3",
+        "camera": "Sony ILCE-6000"
+      }
+    },
+    {
+      "id": "about",
+      "role": "about",
+      "source": "image-search/unsplash-grill-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Mãos preparando carnes na grelha, com chamas ao fundo — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A close up of a grill with food on it",
+        "author": "Daniel",
+        "profile": "https://unsplash.com/@unsplashbydan",
+        "page": "https://unsplash.com/photos/a-close-up-of-a-grill-with-food-on-it-Ug2EShr7ALc",
+        "unsplashId": "photo-1708388464743-80126e9cdecf",
+        "camera": "Leica Q2"
+      }
+    },
+    {
+      "id": "exp-brasa",
+      "role": "experience",
+      "source": "image-search/unsplash-steak-fire-5.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Cortes de carne sobre a grelha de carvão — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Grilled meat on black charcoal grill",
+        "author": "Hitesh Dewasi",
+        "profile": "https://unsplash.com/@iamhiteshdewasi",
+        "page": "https://unsplash.com/photos/grilled-meat-on-black-charcoal-grill-F-wom_-3mZY",
+        "unsplashId": "photo-1599458253959-5d2d95a60397",
+        "camera": "Nikon D5300"
+      }
+    },
+    {
+      "id": "exp-buffet",
+      "role": "experience",
+      "source": "image-search/unsplash-com-photos-buffet-food-restaura-5.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Mesa de buffet com variedade de pratos e travessas — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Food buffet display",
+        "author": "Dieny Portinanni",
+        "profile": "https://unsplash.com/@dienyportinanni",
+        "page": "https://unsplash.com/photos/food-buffet-display-NeFzGWqdaZQ",
+        "unsplashId": "photo-1559223808-d8ffd61ccae3",
+        "camera": "Samsung SM-G950F"
+      }
+    },
+    {
+      "id": "exp-acompanhamentos",
+      "role": "experience",
+      "source": "image-search/unsplash-salad-bowl-fresh-3.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Salada fresca de vegetais coloridos — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Close-up photo of vegetable salad",
+        "author": "Nadine Primeau",
+        "profile": "https://unsplash.com/@nadineprimeau",
+        "page": "https://unsplash.com/photos/close-up-photo-of-vegetable-salad--ftWfohtjNw",
+        "unsplashId": "photo-1540420773420-3366772f4999",
+        "camera": "Nikon D3200"
+      }
+    },
+    {
+      "id": "exp-ambiente",
+      "role": "experience",
+      "source": "image-search/unsplash-steakhouse-restaurant-interior-5.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Salão de restaurante com madeira, luz quente e mesas postas — fotografia de referência de ambiente",
+      "credit": {
+        "title": "Photo of pub set in room during daytime",
+        "author": "Jason Leung",
+        "profile": "https://unsplash.com/@ninjason",
+        "page": "https://unsplash.com/photos/photo-of-pub-set-in-room-during-daytime-poI7DelFiVA",
+        "unsplashId": "photo-1517248135467-4c7edcad34c4",
+        "camera": "Canon EOS 5D Mark III"
+      }
+    },
+    {
+      "id": "cta",
+      "role": "cta",
+      "source": "image-search/unsplash-barbecue-smoke-grill-night-2.jpg",
+      "widths": [
+        640,
+        1024,
+        1600,
+        2400
+      ],
+      "alt": "Carne na grelha envolta em fumaça — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Meat cooking on a grill with smoke",
+        "author": "James Lo",
+        "profile": "https://unsplash.com/@olsemaj",
+        "page": "https://unsplash.com/photos/meat-cooking-on-a-grill-with-smoke-7pVmxDMt78o",
+        "unsplashId": "photo-1760537517818-90165a2f0dbc"
+      }
+    },
+    {
+      "id": "gal-chamas",
+      "role": "gallery",
+      "source": "image-search/unsplash-steak-on-grill-flames-barbecue-2.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Carnes cozinhando sobre chamas abertas na grelha — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Steaks cooking over open flames on a grill",
+        "author": "Sebastian Alvarado Rojas",
+        "profile": "https://unsplash.com/@sebastuan4",
+        "page": "https://unsplash.com/photos/steaks-cooking-over-open-flames-on-a-grill-ttOZWD1X2oo",
+        "unsplashId": "photo-1759382904778-6994716b1aa1",
+        "camera": "Canon EOS Rebel T5"
+      }
+    },
+    {
+      "id": "gal-prato",
+      "role": "gallery",
+      "source": "image-search/unsplash-steak-2.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Prato com carne grelhada e talheres, ao fundo a brasa — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A steak on a plate with a fork and knife",
+        "author": "Marcelo de la Torre",
+        "profile": "https://unsplash.com/@marcelodlt",
+        "page": "https://unsplash.com/photos/a-steak-on-a-plate-with-a-fork-and-knife-BuWKiCGY33w",
+        "unsplashId": "photo-1713742000867-404a4a32dd72",
+        "camera": "Nikon D300S"
+      }
+    },
+    {
+      "id": "gal-mesa",
+      "role": "gallery",
+      "source": "image-search/unsplash-steak-5.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Tábua com carne grelhada, salada e taça de vinho — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A steak with a side of salad and a glass of wine",
+        "author": "David Foodphototasty",
+        "profile": "https://unsplash.com/@phototastyfood",
+        "page": "https://unsplash.com/photos/a-steak-with-a-side-of-salad-and-a-glass-of-wine-anwDgZD64Rs",
+        "unsplashId": "photo-1683315446874-e6a629087ef8"
+      }
+    },
+    {
+      "id": "gal-tabua",
+      "role": "gallery",
+      "source": "image-search/unsplash-com-photos-grilled-meat-on-brow-1.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Detalhe de carne grelhada fatiada sobre tábua de madeira — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Grilled meat on brown wooden table",
+        "author": "Bao Menglong",
+        "profile": "https://unsplash.com/@__menglong",
+        "page": "https://unsplash.com/photos/grilled-meat-on-brown-wooden-table-CHMWtkAP0Ec",
+        "unsplashId": "photo-1608877906884-5ffef2ef9612",
+        "camera": "iPhone 12 Pro Max"
+      }
+    },
+    {
+      "id": "gal-preparo",
+      "role": "gallery",
+      "source": "image-search/unsplash-bbq-grill-1.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Pessoa preparando carnes na churrasqueira, com fogo e fumaça — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A person is cooking food on a grill",
+        "author": "Marek Mucha",
+        "profile": "https://unsplash.com/@marcc",
+        "page": "https://unsplash.com/photos/a-person-is-cooking-food-on-a-grill-a74X5kHDs20",
+        "unsplashId": "photo-1632158929962-a929c9e87570",
+        "camera": "Sony ILCE-7M3"
+      }
+    },
+    {
+      "id": "gal-grelha",
+      "role": "gallery",
+      "source": "image-search/unsplash-meat-grill-fire-4.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Carnes na grelha de carvão com fumaça — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Grilled meat on black charcoal grill",
+        "author": "Iulia Buta",
+        "profile": "https://unsplash.com/@iuliabuta",
+        "page": "https://unsplash.com/photos/grilled-meat-on-black-charcoal-grill-8GNkoWJTchc",
+        "unsplashId": "photo-1616252980327-ec70572e5df9",
+        "camera": "Canon EOS 70D"
+      }
+    },
+    {
+      "id": "gal-brasa-viva",
+      "role": "gallery",
+      "source": "image-search/unsplash-bbq-grill-2.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Espetinhos e carnes sobre brasas vermelhas — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A grill with food on it",
+        "author": "Saad Jameel",
+        "profile": "https://unsplash.com",
+        "page": "https://unsplash.com/photos/a-grill-with-food-on-it-2391xQg2iXo",
+        "unsplashId": "photo-1657979807289-dccfcd959aa5",
+        "camera": "Sony NEX-5N"
+      }
+    },
+    {
+      "id": "gal-taca",
+      "role": "gallery",
+      "source": "image-search/unsplash-wine-glass-dinner-table-candlel-4.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Vela acesa e taças sobre a mesa em ambiente intimista — fotografia de referência de ambiente",
+      "credit": {
+        "title": "A lit candle and empty wine glasses on a table",
+        "author": "Max Griss",
+        "profile": "https://unsplash.com/@grissphoto",
+        "page": "https://unsplash.com/photos/a-lit-candle-and-empty-wine-glasses-on-a-table-JE2TskHX4Wc",
+        "unsplashId": "photo-1774509623829-881b7946b8e0",
+        "camera": "Canon EOS R6"
+      }
+    },
+    {
+      "id": "gal-carvao",
+      "role": "gallery",
+      "source": "image-search/unsplash-fire-flames-charcoal-1.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Carvão em brasa com chamas, pronto para o preparo — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Burning charcoal fire ready for grilling",
+        "author": "Archer Allstars",
+        "profile": "https://unsplash.com",
+        "page": "https://unsplash.com/photos/burning-charcoal-fire-ready-for-grilling-H0bnXTthqMA",
+        "unsplashId": "photo-1750461325543-a19ecd57b3d7",
+        "camera": "Olympus E-M1"
+      }
+    },
+    {
+      "id": "gal-salao",
+      "role": "gallery",
+      "source": "image-search/unsplash-com-photos-restaurant-dining-ro-1.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Salão de restaurante com mesas de madeira e iluminação quente — fotografia de referência de ambiente",
+      "credit": {
+        "title": "Interior of a modern restaurant with wooden tables and chairs",
+        "author": "Jason Leung",
+        "profile": "https://unsplash.com/@ninjason",
+        "page": "https://unsplash.com/photos/interior-of-a-modern-restaurant-with-wooden-tables-and-chairs-f-LMDUrne7Y",
+        "unsplashId": "photo-1774125384841-53bb49b1e88d",
+        "camera": "Canon EOS R5"
+      }
+    },
+    {
+      "id": "gal-fogo",
+      "role": "gallery",
+      "source": "image-search/unsplash-fire-flames-charcoal-3.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Chamas alaranjadas sobre carvão negro — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Black and orange fire on black charcoal",
+        "author": "Jose Losada",
+        "profile": "https://unsplash.com/@joselosada",
+        "page": "https://unsplash.com/photos/black-and-orange-fire-on-black-charcoal-usVxkOEwCTI",
+        "unsplashId": "photo-1585507002382-11e4878cffca",
+        "camera": "Nikon D810"
+      }
+    },
+    {
+      "id": "gal-restaurante",
+      "role": "gallery",
+      "source": "image-search/unsplash-com-photos-restaurant-dining-ro-5.jpg",
+      "widths": [
+        640,
+        1100,
+        1600
+      ],
+      "alt": "Salão de restaurante elegante com mesas postas — fotografia de referência de ambiente",
+      "credit": {
+        "title": "An upscale restaurant interior with dining tables",
+        "author": "SO Creative",
+        "profile": "https://unsplash.com/@socreativeagy",
+        "page": "https://unsplash.com/photos/an-upscale-restaurant-interior-with-dining-tables-JWUKBFHzyh0",
+        "unsplashId": "photo-1753727471014-efe38840c7c7",
+        "camera": "Sony ILCE-7M4"
+      }
+    }
+  ]
+}

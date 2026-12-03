@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#151412" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>Guaçu Grill | Churrascaria em Mogi Guaçu — SP</title>
+    <meta
+      name="description"
+      content="Guaçu Grill — churrascaria em Mogi Guaçu, São Paulo. O sabor da tradição, na intensidade da brasa. Conheça a experiência, a galeria e como chegar."
+    />
+    <meta name="robots" content="index, follow" />
+    <!--seo:canonical-->
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Guaçu Grill" />
+    <meta property="og:title" content="Guaçu Grill | Churrascaria em Mogi Guaçu — SP" />
+    <meta
+      property="og:description"
+      content="O sabor da tradição, na intensidade da brasa. Uma experiência gastronômica que celebra o verdadeiro churrasco."
+    />
+    <!--seo:og-url-->
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Carnes assando sobre a brasa — imagem de referência gastronômica" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Pré-carrega a imagem principal (LCP) em AVIF, com fallback WebP -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/images/hero-640.avif 640w, /images/hero-1024.avif 1024w, /images/hero-1600.avif 1600w, /images/hero-2400.avif 2400w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Guaçu Grill",
+        "description": "Churrascaria em Mogi Guaçu, São Paulo. O sabor da tradição, na intensidade da brasa.",
+        "servesCuisine": "Churrascaria",
+        "image": "/og-image.jpg",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Suécia, 250 - Jardim Santa Terezinha",
+          "addressLocality": "Mogi Guaçu",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=Su%C3%A9cia%2C%20250%20-%20Jardim%20Santa%20Terezinha%2C%20Mogi%20Gua%C3%A7u%20-%20SP"
+        <!--seo:jsonld-url-->
+      }
+    </script>
+  </head>
+  <body class="bg-coal text-sand antialiased">
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: Georgia, serif; color: #e9ddc9; background: #151412">
+        <h1>Guaçu Grill — Churrascaria em Mogi Guaçu, SP</h1>
+        <p>O sabor da tradição, na intensidade da brasa.</p>
+        <p>Endereço: Suécia, 250 - Jardim Santa Terezinha, Mogi Guaçu - SP.</p>
+        <p>Ative o JavaScript para navegar pelo site completo.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Originais de mídia (fotografias reais do Unsplash, alta resolução)
+# As variantes otimizadas ficam em public/images. Ver scripts/images.manifest.json.
+image-search/
+
+# Arquivos de trabalho
+.work/
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
