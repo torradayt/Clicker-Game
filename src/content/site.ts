@@ -1,11 +1,11 @@
 import type { ImageId } from './images'
 
 /**
- * Conteúdo do site — fonte única de texto.
+ * Conteúdo do site — fonte única de texto e de dados.
  *
- * Tudo o que é editável está neste arquivo. Os campos marcados como
- * `null` (telefone, WhatsApp, Instagram, horários) permanecem como
- * "A confirmar" até que o estabelecimento forneça os dados oficiais.
+ * Os dados de contato, horário, preço e avaliações são fatos públicos
+ * do estabelecimento, obtidos no Google Maps (exibidos pelo Restaurant
+ * Guru) em 3 de dezembro de 2026. Confirme antes de publicar.
  */
 
 export interface NavItem {
@@ -13,23 +13,106 @@ export interface NavItem {
   label: string
 }
 
-export interface HeadlineWord {
-  text: string
-  emphasis?: 'italic' | 'gold'
-}
-
 export interface GalleryItem {
   id: string
   title: string
   category: string
   image: ImageId
-  /** Colunas e linhas ocupadas no grid assimétrico (desktop, 12 colunas) */
-  col: number
-  row: number
-  /** Proporção no layout mobile/tablet */
-  mobileAspect: string
-  /** Direção da máscara de revelação */
-  reveal: 'up' | 'down' | 'left' | 'right'
+}
+
+export const address = {
+  street: 'Av. Suécia',
+  number: '250',
+  district: 'Jardim Santa Terezinha',
+  city: 'Mogi Guaçu',
+  state: 'SP',
+  postalCode: '13848-315',
+  country: 'Brasil',
+  lat: -22.331726,
+  lng: -46.9305639,
+} as const
+
+export const contact = {
+  phone: '(19) 95326-6029',
+  phoneRaw: '+5519953266029',
+} as const
+
+/** Funcionamento: todos os dias, no horário de Brasília. */
+export const hours = {
+  open: 11,
+  close: 15,
+  days: 'Todos os dias',
+  label: '11h às 15h',
+} as const
+
+/** Avaliações no Google e posição no ranking do Restaurant Guru. */
+export const rating = {
+  value: 5,
+  count: 558,
+  rank: 2,
+  total: 768,
+} as const
+
+/** Faixa de preço por pessoa estimada pelo Google. */
+export const price = {
+  min: 40,
+  max: 60,
+  label: 'R$ 40–60',
+} as const
+
+export const dataSource =
+  'Telefone, horário, faixa de preço e avaliações: dados públicos do Google Maps (via Restaurant Guru), consultados em 3 de dezembro de 2026.'
+
+export const sectionIds = ['inicio', 'sobre', 'servicos', 'galeria', 'localizacao'] as const
+
+export const formatAddress = (): string[] => [
+  `${address.street}, ${address.number}`,
+  address.district,
+  `${address.city} — ${address.state}`,
+  `CEP ${address.postalCode}`,
+]
+
+export const phoneUrl = (): string => `tel:${contact.phoneRaw}`
+
+const placeQuery = encodeURIComponent(
+  `${address.street}, ${address.number} - ${address.district}, ${address.city} - ${address.state}`,
+)
+
+export const maps = {
+  directions: `https://www.google.com/maps/dir/?api=1&destination=${placeQuery}&travelmode=driving`,
+  place: `https://www.google.com/maps/search/?api=1&query=${placeQuery}`,
+  reviews: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Guaçu Grill Churrascaria Mogi Guaçu')}`,
+  embed: `https://maps.google.com/maps?q=${address.lat},${address.lng}&z=16&output=embed`,
+} as const
+
+export interface OpenStatus {
+  open: boolean
+  label: string
+  detail: string
+}
+
+/** Situação atual (horário de Brasília), sem depender do fuso do visitante. */
+export function getOpenStatus(now: Date = new Date()): OpenStatus {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0)
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0)
+  const current = hour * 60 + minute
+  const opens = hours.open * 60
+  const closes = hours.close * 60
+
+  if (current >= opens && current < closes) {
+    return { open: true, label: 'Aberto agora', detail: `até às ${hours.close}h` }
+  }
+  if (current < opens) {
+    return { open: false, label: 'Fechado', detail: `abre às ${hours.open}h` }
+  }
+  return { open: false, label: 'Fechado', detail: `abre amanhã às ${hours.open}h` }
 }
 
 export const site = {
@@ -37,249 +120,120 @@ export const site = {
     name: 'Guaçu Grill',
     descriptor: 'Churrascaria',
     city: 'Mogi Guaçu',
-    state: 'São Paulo',
+    state: 'SP',
   },
 
   nav: [
     { id: 'sobre', label: 'Sobre' },
-    { id: 'experiencia', label: 'Experiência' },
-    { id: 'cardapio', label: 'Cardápio' },
+    { id: 'servicos', label: 'O que servimos' },
     { id: 'galeria', label: 'Galeria' },
     { id: 'localizacao', label: 'Localização' },
-    { id: 'contato', label: 'Contato' },
   ] as NavItem[],
 
   hero: {
-    eyebrow: 'Mogi Guaçu · São Paulo',
-    headline: 'O sabor da tradição, na intensidade da brasa.',
-    headlineLines: [
-      [
-        { text: 'O' },
-        { text: 'sabor' },
-        { text: 'da' },
-        { text: 'tradição,', emphasis: 'italic' },
-      ],
-      [
-        { text: 'na' },
-        { text: 'intensidade' },
-        { text: 'da' },
-        { text: 'brasa.', emphasis: 'gold' },
-      ],
-    ] as HeadlineWord[][],
-    subtitle: 'Uma experiência gastronômica que celebra o verdadeiro churrasco.',
-    primaryCta: { label: 'Conheça nosso cardápio', href: '#cardapio' },
-    secondaryCta: { label: 'Como chegar', href: '#localizacao' },
-    image: 'hero' as ImageId,
-    disclosure: 'Fotografia de referência gastronômica',
-    scrollLabel: 'Role para explorar',
+    eyebrow: 'Churrascaria · Mogi Guaçu, SP',
+    title: 'Guaçu Grill',
+    subtitle: 'Churrasco e buffet completo. Todos os dias, das 11h às 15h.',
+    primaryCta: { label: 'Como chegar', href: maps.directions },
+    secondaryCta: { label: 'Ligar', href: phoneUrl() },
+    scrollLabel: 'Ver mais',
   },
+
+  marquee: ['Churrasco', 'Buffet completo', 'Delivery', 'Retirada', 'Reservas', '11h às 15h'],
 
   about: {
-    eyebrow: 'Sobre a casa',
-    title: 'Mais que churrasco. Uma experiência.',
-    titleLines: ['Mais que churrasco.', 'Uma experiência.'],
-    demoLabel: 'Conteúdo demonstrativo',
-    paragraphs: [
-      'O Guaçu Grill reúne, em Mogi Guaçu, a tradição do churrasco e o prazer de receber bem. A brasa é o ponto de partida: o fogo, o tempo e o cuidado no preparo de cada corte.',
-      'Este texto é demonstrativo. O conteúdo institucional definitivo — história da casa, proposta gastronômica e diferenciais — será inserido aqui a partir das informações oficiais do estabelecimento.',
-    ],
-    quote: 'Fogo, tempo e hospitalidade — o ritmo da brasa acompanha o ritmo da mesa.',
-    pillars: [
-      {
-        title: 'Tradição',
-        text: 'O churrasco como ritual: o encontro em torno do fogo, do preparo ao serviço.',
-      },
-      {
-        title: 'Brasa',
-        text: 'Calor, fumaça e paciência. O ponto certo nasce da atenção ao fogo.',
-      },
-      {
-        title: 'Hospitalidade',
-        text: 'Um ambiente acolhedor, pensado para que cada visita seja um momento especial.',
-      },
-    ],
+    eyebrow: 'Sobre',
+    titleLines: ['Churrasco e buffet', 'todos os dias.'],
+    text: 'Na Av. Suécia, 250, no Jardim Santa Terezinha, em Mogi Guaçu. Churrasco e buffet completo no almoço.',
+    features: ['Delivery', 'Retirada', 'Reservas', 'Aceita cartões', 'Acessível'],
     image: 'about' as ImageId,
-    detailImage: 'gal-carvao' as ImageId,
-    disclosure: 'Fotografias de referência gastronômica',
+    imageCaption: 'Imagem ilustrativa',
   },
 
-  marquee: ['Brasa', 'Tradição', 'Hospitalidade', 'Mogi Guaçu'],
-
-  experience: {
-    eyebrow: 'Experiência',
-    title: 'O que espera por você à mesa.',
-    titleLines: ['O que espera', 'por você à mesa.'],
-    demoLabel: 'Descrições editáveis',
-    note: 'Descrições demonstrativas e editáveis. As fotografias são referências gastronômicas.',
+  services: {
+    eyebrow: 'O que servimos',
+    titleLines: ['No salão ou', 'para viagem.'],
     items: [
       {
-        id: 'carnes',
+        id: 'churrasco',
         number: '01',
-        title: 'Carnes na brasa',
-        description: 'O preparo sobre o fogo, no tempo certo, preservando a suculência de cada corte.',
+        title: 'Churrasco',
+        description: 'Carnes assadas na brasa.',
         image: 'exp-brasa' as ImageId,
       },
       {
         id: 'buffet',
         number: '02',
-        title: 'Buffet',
-        description: 'Uma mesa que convida a servir-se com calma, com variedade para acompanhar o churrasco.',
+        title: 'Buffet completo',
+        description: 'Servido junto com o churrasco.',
         image: 'exp-buffet' as ImageId,
       },
       {
-        id: 'acompanhamentos',
+        id: 'viagem',
         number: '03',
-        title: 'Acompanhamentos',
-        description: 'Sabores que completam a experiência e equilibram cada garfada.',
+        title: 'Para viagem',
+        description: 'Retirada no balcão e delivery.',
         image: 'exp-acompanhamentos' as ImageId,
       },
-      {
-        id: 'ambiente',
-        number: '04',
-        title: 'Ambiente',
-        description: 'Um espaço acolhedor, pensado para encontros, celebrações e conversas longas.',
-        image: 'exp-ambiente' as ImageId,
-      },
     ],
-  },
-
-  menu: {
-    eyebrow: 'Cardápio',
-    title: 'Espaço reservado para o cardápio oficial.',
-    text: 'O cardápio do Guaçu Grill será apresentado aqui com as informações confirmadas pelo estabelecimento: cortes, acompanhamentos, bebidas e opções disponíveis.',
-    note: 'Nesta versão demonstrativa, nenhum prato, preço ou promoção é exibido.',
-    primaryCta: { label: 'Falar com o restaurante', href: '#contato' },
-    secondaryCta: { label: 'Ver a experiência', href: '#experiencia' },
+    mentionsLabel: 'Também citados nas avaliações do Google',
+    mentions: ['Virado', 'Peixe', 'Filé americano', 'Queijada'],
   },
 
   gallery: {
     eyebrow: 'Galeria',
-    title: 'Brasa, mesa e ambiente.',
-    titleLines: ['Brasa, mesa', 'e ambiente.'],
-    text: 'Referências gastronômicas que traduzem o universo da casa. As imagens não retratam o estabelecimento.',
-    referenceLabel: 'Referência gastronômica',
+    titleLines: ['Imagens', 'ilustrativas.'],
+    referenceLabel: 'Imagem ilustrativa',
+    hint: 'Arraste',
     items: [
-      { id: 'chamas', title: 'Chamas', category: 'Preparo', image: 'gal-chamas', col: 7, row: 6, mobileAspect: '4/3', reveal: 'up' },
-      { id: 'tabua', title: 'Corte', category: 'Carnes', image: 'gal-tabua', col: 5, row: 6, mobileAspect: '4/5', reveal: 'down' },
-      { id: 'preparo', title: 'Mãos à obra', category: 'Preparo', image: 'gal-preparo', col: 3, row: 7, mobileAspect: '3/4', reveal: 'right' },
-      { id: 'prato', title: 'À mesa', category: 'Carnes', image: 'gal-prato', col: 5, row: 7, mobileAspect: '4/3', reveal: 'up' },
-      { id: 'taca', title: 'Luz baixa', category: 'Ambiente', image: 'gal-taca', col: 4, row: 7, mobileAspect: '4/5', reveal: 'left' },
-      { id: 'salao', title: 'Salão', category: 'Ambiente', image: 'gal-salao', col: 7, row: 5, mobileAspect: '4/3', reveal: 'up' },
-      { id: 'grelha', title: 'Grelha', category: 'Preparo', image: 'gal-grelha', col: 5, row: 5, mobileAspect: '1/1', reveal: 'down' },
-      { id: 'mesa', title: 'Mesa posta', category: 'Carnes', image: 'gal-mesa', col: 4, row: 7, mobileAspect: '4/3', reveal: 'left' },
-      { id: 'brasa-viva', title: 'Brasa viva', category: 'Preparo', image: 'gal-brasa-viva', col: 3, row: 7, mobileAspect: '3/4', reveal: 'up' },
-      { id: 'carvao', title: 'Carvão', category: 'Detalhes', image: 'gal-carvao', col: 5, row: 7, mobileAspect: '4/3', reveal: 'right' },
-      { id: 'fogo', title: 'Fogo', category: 'Detalhes', image: 'gal-fogo', col: 5, row: 6, mobileAspect: '4/5', reveal: 'down' },
-      { id: 'restaurante', title: 'Ambiente', category: 'Ambiente', image: 'gal-restaurante', col: 7, row: 6, mobileAspect: '4/3', reveal: 'up' },
+      { id: 'chamas', title: 'Chamas', category: 'Preparo', image: 'gal-chamas' },
+      { id: 'tabua', title: 'Corte', category: 'Carnes', image: 'gal-tabua' },
+      { id: 'preparo', title: 'Mãos à obra', category: 'Preparo', image: 'gal-preparo' },
+      { id: 'prato', title: 'À mesa', category: 'Carnes', image: 'gal-prato' },
+      { id: 'taca', title: 'Luz baixa', category: 'Ambiente', image: 'gal-taca' },
+      { id: 'salao', title: 'Salão', category: 'Ambiente', image: 'gal-salao' },
+      { id: 'grelha', title: 'Grelha', category: 'Preparo', image: 'gal-grelha' },
+      { id: 'mesa', title: 'Mesa posta', category: 'Carnes', image: 'gal-mesa' },
+      { id: 'brasa-viva', title: 'Brasa viva', category: 'Preparo', image: 'gal-brasa-viva' },
+      { id: 'carvao', title: 'Carvão', category: 'Detalhes', image: 'gal-carvao' },
+      { id: 'fogo', title: 'Fogo', category: 'Detalhes', image: 'gal-fogo' },
+      { id: 'restaurante', title: 'Ambiente', category: 'Ambiente', image: 'gal-restaurante' },
     ] as GalleryItem[],
+  },
+
+  rating: {
+    eyebrow: 'Avaliações',
+    source: 'Google',
+    rankLabel: `${rating.rank}º de ${rating.total} restaurantes em Mogi Guaçu`,
+    rankSource: 'Restaurant Guru',
+    ctaLabel: 'Ver avaliações',
   },
 
   location: {
     eyebrow: 'Localização',
-    title: 'Onde estamos.',
-    titleLines: ['Onde', 'estamos.'],
-    routeLabel: 'Traçar rota no Google Maps',
+    titleLines: ['Av. Suécia, 250'],
+    routeLabel: 'Traçar rota',
+    copyLabel: 'Copiar endereço',
+    copiedLabel: 'Endereço copiado',
     openMapLabel: 'Abrir no Google Maps',
-    contactTitle: 'Contato',
-    contactNote:
-      'Telefone, WhatsApp, Instagram e horários serão exibidos aqui quando confirmados pelo estabelecimento.',
-    pendingLabel: 'A confirmar',
     phoneLabel: 'Telefone',
-    hoursLabel: 'Horários',
-  },
-
-  contact: {
-    eyebrow: 'Contato',
-    titleLines: ['Fale com', 'a casa.'],
-    description:
-      'Canais oficiais do estabelecimento. Enquanto os dados não são confirmados, cada campo permanece marcado como “A confirmar”.',
+    hoursLabel: 'Horário',
   },
 
   cta: {
-    headline: 'Seu próximo momento especial começa à mesa.',
-    primary: { label: 'Conheça o restaurante', href: '#sobre' },
-    secondary: { label: 'Entre em contato', href: '#contato' },
+    titleLines: ['Almoço todos os dias,', 'das 11h às 15h.'],
     image: 'cta' as ImageId,
-    disclosure: 'Fotografia de referência gastronômica',
+    imageCaption: 'Imagem ilustrativa',
   },
 
   footer: {
-    description: 'Churrascaria em Mogi Guaçu, São Paulo.',
+    description: 'Churrascaria em Mogi Guaçu, SP.',
     addressTitle: 'Endereço',
+    hoursTitle: 'Horário',
     contactTitle: 'Contato',
     navTitle: 'Navegação',
-    creditsLabel: 'Créditos das fotografias',
-    demoNote:
-      'Projeto demonstrativo independente. Conteúdo provisório e fotografias de referência — não são imagens do estabelecimento.',
     rights: 'Todos os direitos reservados.',
+    creditsLabel: 'Créditos das fotos',
+    photosNote: 'Fotos ilustrativas: não retratam o estabelecimento.',
   },
 } as const
-
-/** IDs das seções, na ordem em que aparecem na página. */
-export const sectionIds: string[] = ['inicio', ...site.nav.map((item) => item.id)]
-
-/**
- * Endereço confirmado.
- * Rua Suécia, 250 — Jardim Santa Terezinha, Mogi Guaçu — SP.
- */
-export const address = {
-  street: 'Suécia',
-  number: '250',
-  district: 'Jardim Santa Terezinha',
-  city: 'Mogi Guaçu',
-  state: 'SP',
-  country: 'Brasil',
-  /** Consulta usada no mapa e no botão de rota */
-  mapsQuery: 'Suécia, 250 - Jardim Santa Terezinha, Mogi Guaçu - SP',
-}
-
-/**
- * Canais oficiais — preencha SOMENTE com dados confirmados.
- * Enquanto `null`, o site exibe "A confirmar" (sem links inventados).
- *
- * Exemplo de preenchimento:
- *   phone: '(19) 0000-0000',
- *   whatsapp: '5519000000000',   // apenas dígitos, com DDI
- *   instagram: 'guacugrill',     // apenas o usuário
- *   hours: ['Segunda a sexta: 11h às 15h', 'Sábados e domingos: 11h às 16h'],
- */
-export const contact: {
-  phone: string | null
-  whatsapp: string | null
-  instagram: string | null
-  hours: string[] | null
-} = {
-  phone: null,
-  whatsapp: null,
-  instagram: null,
-  hours: null,
-}
-
-export const maps = {
-  /** URL do mapa incorporado (Google Maps, sem chave de API) */
-  embed: `https://maps.google.com/maps?q=${encodeURIComponent(address.mapsQuery)}&t=&z=16&ie=UTF8&iwloc=&output=embed`,
-  /** Rota a partir da localização do visitante */
-  directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.mapsQuery)}&travelmode=driving`,
-  /** Localização no Google Maps */
-  place: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.mapsQuery)}`,
-}
-
-export function formatAddress(): string[] {
-  return [
-    `${address.street}, ${address.number}`,
-    `${address.district}`,
-    `${address.city} — ${address.state}`,
-  ]
-}
-
-export function whatsappUrl(raw: string): string {
-  return `https://wa.me/${raw.replace(/\D/g, '')}`
-}
-
-export function instagramUrl(handle: string): string {
-  return `https://instagram.com/${handle.replace(/^@/, '')}`
-}
-
-export function phoneUrl(raw: string): string {
-  return `tel:${raw.replace(/[^\d+]/g, '')}`
-}

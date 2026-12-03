@@ -11,7 +11,7 @@ interface SectionHeadingProps {
   className?: string
 }
 
-/** Cabeçalho de seção: eyebrow dourado, título em linhas e descrição. */
+/** Cabeçalho de seção: eyebrow, título em linhas e descrição. */
 export function SectionHeading({ eyebrow, lines, description, align = 'left', tag, className }: SectionHeadingProps) {
   const centered = align === 'center'
 
@@ -20,11 +20,11 @@ export function SectionHeading({ eyebrow, lines, description, align = 'left', ta
       <div className={cn('flex items-center gap-4', centered && 'justify-center')}>
         <DrawLine className="w-10 shrink-0" origin={centered ? 'center' : 'left'} />
         <Reveal delay={0.05} y={16}>
-          <span className="eyebrow text-gold">{eyebrow}</span>
+          <span className="eyebrow text-accent">{eyebrow}</span>
         </Reveal>
       </div>
 
-      <h2 className="mt-6 font-display text-display-lg font-medium text-white">
+      <h2 className="mt-5 font-display text-display-lg text-ink">
         <SplitLines lines={lines} />
       </h2>
 
@@ -36,7 +36,7 @@ export function SectionHeading({ eyebrow, lines, description, align = 'left', ta
 
       {description && (
         <Reveal delay={0.25} y={24}>
-          <p className={cn('mt-6 text-base leading-relaxed text-sand/75 sm:text-lg', centered ? 'mx-auto max-w-2xl' : 'max-w-xl')}>
+          <p className={cn('mt-6 text-base leading-relaxed text-ink-muted sm:text-lg', centered ? 'mx-auto max-w-2xl' : 'max-w-xl')}>
             {description}
           </p>
         </Reveal>

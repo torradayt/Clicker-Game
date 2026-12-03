@@ -23,23 +23,23 @@ interface ButtonProps {
 }
 
 const base =
-  'group relative inline-flex items-center justify-center overflow-hidden rounded-[2px] font-sans font-semibold uppercase tracking-[0.2em] whitespace-normal sm:whitespace-nowrap transition-colors duration-300 select-none'
+  'group relative inline-flex items-center justify-center overflow-hidden rounded-full font-sans font-semibold uppercase tracking-[0.16em] whitespace-normal sm:whitespace-nowrap transition-colors duration-300 select-none'
 
 const sizes: Record<Size, string> = {
   sm: 'h-10 px-5 text-[11px]',
   md: 'h-12 px-6 text-xs sm:px-7',
-  lg: 'h-14 px-6 text-[12px] sm:px-8 sm:text-[13px]',
+  lg: 'h-14 px-7 text-[12px] sm:px-8 sm:text-[13px]',
 }
 
 const variants: Record<Variant, string> = {
   primary: 'bg-gold text-coal',
-  outline: 'border border-sand/35 text-sand hover:border-gold hover:text-coal',
-  ghost: 'text-sand hover:text-gold',
+  outline: 'border border-line text-ink hover:border-gold hover:text-coal',
+  ghost: 'text-ink hover:text-gold',
 }
 
 /** Camada que sobe por trás do rótulo no hover (transform, sem reflow). */
 const layers: Record<Variant, string> = {
-  primary: 'bg-sand translate-y-full group-hover:translate-y-0',
+  primary: 'bg-gold-light translate-y-full group-hover:translate-y-0',
   outline: 'bg-gold translate-y-full group-hover:translate-y-0',
   ghost: 'hidden',
 }
@@ -64,7 +64,7 @@ function Icon({ kind }: { kind: ButtonProps['icon'] }) {
   if (kind === 'arrow') {
     return (
       <motion.span variants={arrowMotion} className="inline-flex">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M4 12h15" />
           <path d="M13 6l6 6-6 6" />
         </svg>
@@ -75,7 +75,7 @@ function Icon({ kind }: { kind: ButtonProps['icon'] }) {
   if (kind === 'external') {
     return (
       <motion.span variants={externalMotion} className="inline-flex">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M7 17L17 7" />
           <path d="M8 7h9v9" />
         </svg>
@@ -87,8 +87,8 @@ function Icon({ kind }: { kind: ButtonProps['icon'] }) {
 }
 
 /**
- * Botão com microinterações: efeito magnético discreto no desktop,
- * camada de preenchimento no hover e ícone animado.
+ * Botão com microinterações: efeito magnético no desktop, camada de
+ * preenchimento no hover, compressão ao toque e ícone animado.
  */
 export function Button({
   children,
@@ -115,8 +115,8 @@ export function Button({
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!magnetic || !ref.current) return
     const rect = ref.current.getBoundingClientRect()
-    x.set((event.clientX - (rect.left + rect.width / 2)) * 0.24)
-    y.set((event.clientY - (rect.top + rect.height / 2)) * 0.34)
+    x.set((event.clientX - (rect.left + rect.width / 2)) * 0.26)
+    y.set((event.clientY - (rect.top + rect.height / 2)) * 0.36)
   }
 
   const onPointerLeave = () => {
@@ -151,6 +151,7 @@ export function Button({
           initial="rest"
           animate="rest"
           whileHover="hover"
+          whileTap={{ scale: 0.97 }}
           onClick={(event) => {
             if (onClick) {
               event.preventDefault()
@@ -172,6 +173,7 @@ export function Button({
           initial="rest"
           animate="rest"
           whileHover="hover"
+          whileTap={{ scale: 0.97 }}
           onClick={onClick}
           className={classes}
         >

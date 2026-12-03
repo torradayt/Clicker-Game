@@ -1,23 +1,22 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { sectionIds, site } from './content/site'
 import { useActiveSection } from './lib/hooks'
+import { startSmoothScroll, stopSmoothScroll } from './lib/smooth'
 import { BackToTop } from './components/layout/BackToTop'
 import { CreditsModal } from './components/layout/CreditsModal'
 import { Footer } from './components/layout/Footer'
 import { Navbar } from './components/layout/Navbar'
 import { Preloader } from './components/layout/Preloader'
-import { SideNav } from './components/layout/SideNav'
 import { About } from './components/sections/About'
 import { CallToAction } from './components/sections/CallToAction'
-import { Contact } from './components/sections/Contact'
-import { Experience } from './components/sections/Experience'
 import { Gallery } from './components/sections/Gallery'
 import { Hero } from './components/sections/Hero'
 import { Lightbox } from './components/sections/Lightbox'
 import { Location } from './components/sections/Location'
 import { Marquee } from './components/sections/Marquee'
-import { MenuSection } from './components/sections/MenuSection'
+import { Services } from './components/sections/Services'
+import { Cursor } from './components/ui/Cursor'
 
 const galleryLength = site.gallery.items.length
 
@@ -27,6 +26,11 @@ export default function App() {
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [creditsOpen, setCreditsOpen] = useState(false)
   const active = useActiveSection(sectionIds)
+
+  useEffect(() => {
+    startSmoothScroll()
+    return () => stopSmoothScroll()
+  }, [])
 
   const navigateLightbox = useCallback((direction: 1 | -1) => {
     setLightbox((current) => (current === null ? null : (current + direction + galleryLength) % galleryLength))
@@ -49,19 +53,17 @@ export default function App() {
       </a>
 
       <div aria-hidden="true" className="grain-overlay" />
+      <Cursor />
 
       <Navbar ready={revealed} active={active} />
-      <SideNav active={active} />
 
       <main id="conteudo">
         <Hero ready={revealed} onReady={heroLoaded} />
         <About />
         <Marquee />
-        <Experience />
-        <MenuSection />
+        <Services />
         <Gallery onOpen={setLightbox} />
         <Location />
-        <Contact />
         <CallToAction />
       </main>
 

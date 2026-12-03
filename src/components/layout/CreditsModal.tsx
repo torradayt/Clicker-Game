@@ -51,7 +51,7 @@ export function CreditsModal({ open, onClose }: CreditsModalProps) {
 
           <motion.div
             ref={dialog}
-            className="relative z-10 flex max-h-[88vh] w-full max-w-4xl flex-col border border-sand/15 bg-coal-soft"
+            className="relative z-10 flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-[1.75rem] border border-sand/15 bg-coal-soft"
             variants={{ closed: { opacity: 0, y: 28, scale: 0.97 }, open: { opacity: 1, y: 0, scale: 1 } }}
             transition={T.spring}
           >
@@ -112,7 +112,7 @@ export function CreditsModal({ open, onClose }: CreditsModalProps) {
                 ))}
               </ul>
 
-              <p className="mt-8 border-t border-sand/10 pt-5 text-xs leading-relaxed text-sand/50">
+              <p className="mt-8 border-t border-sand/10 pt-5 text-xs leading-relaxed text-sand/60">
                 {imageLicense.name}: {imageLicense.summary}
               </p>
             </div>

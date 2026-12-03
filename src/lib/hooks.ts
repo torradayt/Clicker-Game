@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useInView } from 'framer-motion'
+import { getOpenStatus, type OpenStatus } from '../content/site'
+import { setSmoothScrollLocked } from './smooth'
 
 /** Media query reativa (SSR-safe). */
 export function useMediaQuery(query: string): boolean {
@@ -86,11 +88,25 @@ export function useScrollLock(locked: boolean): void {
     const scrollbar = window.innerWidth - document.documentElement.clientWidth
     document.body.style.overflow = 'hidden'
     if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`
+    setSmoothScrollLocked(true)
     return () => {
       document.body.style.overflow = overflow
       document.body.style.paddingRight = paddingRight
+      setSmoothScrollLocked(false)
     }
   }, [locked])
+}
+
+/** Situação de funcionamento (aberto/fechado), atualizada a cada minuto. */
+export function useOpenStatus(): OpenStatus {
+  const [status, setStatus] = useState(() => getOpenStatus())
+
+  useEffect(() => {
+    const id = window.setInterval(() => setStatus(getOpenStatus()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  return status
 }
 
 const FOCUSABLE =

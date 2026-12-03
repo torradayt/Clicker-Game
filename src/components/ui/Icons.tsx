@@ -22,6 +22,15 @@ export function ArrowRight(props: IconProps) {
   )
 }
 
+export function ArrowLeft(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M20 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
 export function ArrowUpRight(props: IconProps) {
   return (
     <svg {...base} {...props}>
@@ -134,6 +143,15 @@ export function Check(props: IconProps) {
   return (
     <svg {...base} {...props}>
       <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+/** Estrela preenchida (avaliações). */
+export function Star(props: IconProps) {
+  return (
+    <svg {...base} {...props} fill="currentColor" strokeWidth={0}>
+      <path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8L12 2.8Z" />
     </svg>
   )
 }

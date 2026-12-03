@@ -17,11 +17,8 @@ export const T = {
   quick: { duration: 0.4, ease: EASE.cubic } satisfies Transition,
   spring: { type: 'spring', stiffness: 150, damping: 22, mass: 0.9 } satisfies Transition,
   springSoft: { type: 'spring', stiffness: 70, damping: 18, mass: 1 } satisfies Transition,
+  springSnappy: { type: 'spring', stiffness: 320, damping: 26, mass: 0.6 } satisfies Transition,
 }
-
-/** Configuração padrão de entrada na viewport (uma única vez). */
-export const VIEWPORT = { once: true, amount: 0.2 } as const
-export const VIEWPORT_EARLY = { once: true, amount: 0.05 } as const
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 36 },
@@ -33,6 +30,11 @@ export const fadeIn: Variants = {
   visible: { opacity: 1, transition: { duration: 1.1, ease: EASE.cubic } },
 }
 
+export const scaleIn: Variants = {
+  hidden: { opacity: 0, scale: 0.82 },
+  visible: { opacity: 1, scale: 1, transition: T.spring },
+}
+
 /** Palavra que sobe por trás de uma máscara (transformação acelerada por GPU). */
 export const word: Variants = {
   hidden: { y: '130%', rotate: 2.5 },
@@ -42,6 +44,23 @@ export const word: Variants = {
 export const line: Variants = {
   hidden: { y: '112%' },
   visible: { y: '0%', transition: { duration: 1.15, ease: EASE.expo } },
+}
+
+/** Letra que gira em 3D e sobe por trás de uma máscara. `custom` = índice. */
+export const letter: Variants = {
+  hidden: { y: '115%', rotateX: -80, opacity: 0 },
+  visible: (index: number) => ({
+    y: '0%',
+    rotateX: 0,
+    opacity: 1,
+    transition: { duration: 1.15, ease: EASE.expo, delay: 0.15 + index * 0.045 },
+  }),
+}
+
+/** Selo/etiqueta que entra com um leve overshoot. */
+export const chip: Variants = {
+  hidden: { opacity: 0, y: 16, scale: 0.86 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.75, ease: EASE.expo } },
 }
 
 export const drawLine: Variants = {

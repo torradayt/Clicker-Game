@@ -70,6 +70,7 @@ export function SmartImage({
         alt={image.alt}
         width={Math.round(image.aspect * 1000)}
         height={1000}
+        draggable={false}
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'auto'}

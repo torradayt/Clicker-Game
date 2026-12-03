@@ -47,5 +47,16 @@ export default defineConfig({
     target: 'es2022',
     cssTarget: 'chrome111',
     assetsInlineLimit: 4096,
+    rolldownOptions: {
+      output: {
+        // Bibliotecas em pacotes separados: melhor cache entre deploys.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils|lenis)[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 })

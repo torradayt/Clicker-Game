@@ -75,7 +75,7 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
               type="button"
               onClick={() => onNavigate(-1)}
               aria-label="Fotografia anterior"
-              className="absolute left-3 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center border border-sand/20 text-sand/80 transition-colors duration-300 hover:border-gold hover:text-gold sm:flex"
+              className="absolute left-3 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-sand/20 text-sand/80 transition-colors duration-300 hover:border-gold hover:text-gold sm:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -113,7 +113,7 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
               type="button"
               onClick={() => onNavigate(1)}
               aria-label="Próxima fotografia"
-              className="absolute right-3 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center border border-sand/20 text-sand/80 transition-colors duration-300 hover:border-gold hover:text-gold sm:flex"
+              className="absolute right-3 top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-sand/20 text-sand/80 transition-colors duration-300 hover:border-gold hover:text-gold sm:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -126,7 +126,7 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
               </p>
               <p className="mt-1 font-display text-display-sm font-medium text-white">{item.title}</p>
             </div>
-            <p className="text-xs text-sand/50">
+            <p className="text-xs text-sand/65">
               Foto: {photo.credit.author} — Unsplash
             </p>
           </footer>

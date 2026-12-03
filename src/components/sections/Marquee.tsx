@@ -1,58 +1,85 @@
-import { useRef } from 'react'
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'framer-motion'
 import { site } from '../../content/site'
+import { cn } from '../../lib/utils'
 
-const wrap = (min: number, max: number, value: number) => {
-  const range = max - min
-  return ((((value - min) % range) + range) % range) + min
-}
-
-const COPIES = 4
+const COPIES = 3
 
 /**
- * Faixa tipográfica contínua. A velocidade e o sentido respondem à
- * rolagem; com movimento reduzido, permanece estática.
+ * Faixa de termos em rolagem infinita que acelera com a velocidade da
+ * rolagem, inclina conforme a direção e repete o ciclo sem emenda.
  */
 export function Marquee() {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const third = useRef(1)
   const reduce = useReducedMotion()
-  const baseX = useMotionValue(0)
-  const { scrollY } = useScroll()
-  const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 })
-  const factor = useTransform(velocity, [0, 1000], [0, 4], { clamp: false })
-  const x = useTransform(baseX, (value) => `${wrap(-25, -50, value)}%`)
+  const x = useMotionValue(0)
+  const { scrollY, scrollYProgress } = useScroll()
+  const velocity = useVelocity(scrollY)
+  const smoothVelocity = useSpring(velocity, { damping: 55, stiffness: 380 })
   const direction = useRef(1)
+  const skew = useTransform(smoothVelocity, [-1400, 0, 1400], [5, 0, -5])
+  const opacity = useTransform(scrollYProgress, [0, 0.08, 0.92, 1], [0.6, 1, 1, 0.6])
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const measure = () => {
+      third.current = track.scrollWidth / COPIES
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [])
 
   useAnimationFrame((_, delta) => {
     if (reduce) return
-    const move = -2.4 * (delta / 1000)
-    const current = factor.get()
-    if (current < 0) direction.current = -1
-    else if (current > 0) direction.current = 1
-    baseX.set(baseX.get() + move * direction.current * (1 + Math.abs(current)))
+    const current = smoothVelocity.get()
+    if (current < -30) direction.current = -1
+    else if (current > 30) direction.current = 1
+
+    const step = delta * 0.035 * (1 + Math.min(Math.abs(current) / 500, 6))
+    let next = x.get() - direction.current * step
+
+    // Mantém o deslocamento dentro de um ciclo (as cópias são idênticas).
+    if (next <= -third.current) next += third.current
+    else if (next > 0) next -= third.current
+    x.set(next)
   })
 
   return (
-    <div aria-hidden="true" className="relative overflow-hidden border-y border-sand/10 bg-coal-soft py-7 sm:py-10">
-      <motion.div className="flex w-max will-change-transform" style={reduce ? undefined : { x }}>
-        {Array.from({ length: COPIES }).map((_, copy) => (
-          <div key={copy} className="flex shrink-0 items-center">
-            {site.marquee.map((word, index) => (
-              <span key={`${word}-${index}`} className="flex items-center">
-                <span
-                  className={
-                    index % 2 === 0
-                      ? 'font-display text-[clamp(2.6rem,7vw,7rem)] font-medium uppercase leading-none tracking-[0.02em] text-sand/90'
-                      : 'text-outline font-display text-[clamp(2.6rem,7vw,7rem)] font-medium uppercase leading-none tracking-[0.02em]'
-                  }
-                >
-                  {word}
-                </span>
-                <span className="mx-7 h-2 w-2 rotate-45 bg-gold sm:mx-12" />
+    <section aria-label="Destaques" className="relative overflow-hidden border-y border-line bg-coal py-5">
+      <motion.div
+        ref={trackRef}
+        style={{ x, skewX: reduce ? 0 : skew, opacity: reduce ? 1 : opacity }}
+        className="flex w-max items-center will-change-transform"
+      >
+        {Array.from({ length: COPIES }).flatMap((_, copy) =>
+          site.marquee.map((item, index) => (
+            <span key={`${copy}-${item}`} className="flex items-center">
+              <span
+                className={cn(
+                  'px-6 font-display text-2xl font-semibold uppercase tracking-[0.04em] sm:text-3xl',
+                  index % 2 === 0 ? 'text-sand/90' : 'text-outline',
+                )}
+              >
+                {item}
               </span>
-            ))}
-          </div>
-        ))}
+              <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            </span>
+          )),
+        )}
       </motion.div>
-    </div>
+    </section>
   )
 }

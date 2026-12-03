@@ -7,6 +7,9 @@ interface Ember {
   y: number
   vx: number
   vy: number
+  /** Velocidade extra (empurrão do cursor), decai com o tempo. */
+  ex: number
+  ey: number
   size: number
   alpha: number
   life: number
@@ -15,13 +18,15 @@ interface Ember {
 }
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min)
+const REACH = 170
 
 /**
- * Brasas sutis que sobem pelo hero (canvas 2D, poucos particles).
- * Pausa automaticamente quando o hero sai da tela ou a aba fica oculta,
- * e não é renderizado para quem prefere movimento reduzido.
+ * Brasas que sobem pelo hero (canvas 2D) e reagem ao cursor: são
+ * empurradas e novas faíscas nascem onde o ponteiro passa.
+ * Pausa quando o hero sai da tela ou a aba fica oculta e não é
+ * renderizado para quem prefere movimento reduzido.
  */
-export function EmberCanvas({ className, count = 34 }: { className?: string; count?: number }) {
+export function EmberCanvas({ className, count = 38 }: { className?: string; count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduce = useReducedMotion()
 
@@ -33,7 +38,8 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const small = window.matchMedia('(max-width: 767px)').matches
-    const total = small ? Math.round(count * 0.45) : count
+    const total = small ? Math.round(count * 0.5) : count
+    const maxSparks = small ? 10 : 26
 
     let width = 0
     let height = 0
@@ -46,8 +52,8 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
     const sctx = sprite.getContext('2d')
     if (sctx) {
       const gradient = sctx.createRadialGradient(24, 24, 0, 24, 24, 24)
-      gradient.addColorStop(0, 'rgba(255, 222, 170, 1)')
-      gradient.addColorStop(0.3, 'rgba(236, 160, 82, 0.6)')
+      gradient.addColorStop(0, 'rgba(255, 226, 176, 1)')
+      gradient.addColorStop(0.3, 'rgba(240, 150, 70, 0.65)')
       gradient.addColorStop(1, 'rgba(196, 154, 90, 0)')
       sctx.fillStyle = gradient
       sctx.fillRect(0, 0, 48, 48)
@@ -58,6 +64,8 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
       ember.y = initial ? rand(0, height) : height + rand(0, 40)
       ember.vx = rand(-6, 6)
       ember.vy = rand(14, 42)
+      ember.ex = 0
+      ember.ey = 0
       ember.size = rand(1.2, 3.4)
       ember.alpha = rand(0.25, 0.8)
       ember.life = initial ? rand(0, 6) : 0
@@ -67,6 +75,7 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
     }
 
     const embers: Ember[] = Array.from({ length: total }, () => spawn({} as Ember, true))
+    const sparks: Ember[] = []
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -84,6 +93,56 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
     const intersection = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting))
     intersection.observe(canvas)
 
+    // Ponteiro: posição relativa ao canvas e velocidade para lançar faíscas.
+    const pointer = { x: -9999, y: -9999 }
+
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      const speed = Math.hypot(x - pointer.x, y - pointer.y)
+      pointer.x = x
+      pointer.y = y
+
+      if (!visible || speed < 10 || sparks.length >= maxSparks) return
+
+      sparks.push({
+        x: x + rand(-8, 8),
+        y: y + rand(-8, 8),
+        vx: rand(-30, 30),
+        vy: rand(10, 70),
+        ex: 0,
+        ey: 0,
+        size: rand(1.4, 3.6),
+        alpha: rand(0.6, 1),
+        life: 0,
+        max: rand(1.1, 2.4),
+        phase: rand(0, Math.PI * 2),
+      })
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+
+    const advance = (ember: Ember, dt: number) => {
+      const dx = ember.x - pointer.x
+      const dy = ember.y - pointer.y
+      const distance = Math.hypot(dx, dy)
+      if (distance < REACH && distance > 0.01) {
+        const push = (1 - distance / REACH) * 420 * dt
+        ember.ex += (dx / distance) * push
+        ember.ey += (dy / distance) * push
+      }
+      ember.ex *= 0.94
+      ember.ey *= 0.94
+      ember.x += (ember.vx + ember.ex + Math.sin(ember.life * 0.9 + ember.phase) * 9) * dt
+      ember.y += (-ember.vy + ember.ey) * dt
+    }
+
+    const draw = (ember: Ember) => {
+      ctx.globalAlpha = ember.alpha * Math.sin(Math.PI * (ember.life / ember.max))
+      ctx.drawImage(sprite, ember.x - ember.size, ember.y - ember.size, ember.size * 2, ember.size * 2)
+    }
+
     let last = performance.now()
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
@@ -97,12 +156,21 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
       for (const ember of embers) {
         ember.life += dt
         if (ember.life > ember.max) spawn(ember)
-        ember.x += (ember.vx + Math.sin(ember.life * 0.9 + ember.phase) * 9) * dt
-        ember.y -= ember.vy * dt
-        const progress = ember.life / ember.max
-        ctx.globalAlpha = ember.alpha * Math.sin(Math.PI * progress)
-        ctx.drawImage(sprite, ember.x - ember.size, ember.y - ember.size, ember.size * 2, ember.size * 2)
+        advance(ember, dt)
+        draw(ember)
       }
+
+      for (let index = sparks.length - 1; index >= 0; index--) {
+        const spark = sparks[index]
+        spark.life += dt
+        if (spark.life > spark.max) {
+          sparks.splice(index, 1)
+          continue
+        }
+        advance(spark, dt)
+        draw(spark)
+      }
+
       ctx.globalAlpha = 1
     }
 
@@ -112,6 +180,7 @@ export function EmberCanvas({ className, count = 34 }: { className?: string; cou
       cancelAnimationFrame(raf)
       resizeObserver.disconnect()
       intersection.disconnect()
+      window.removeEventListener('pointermove', onPointerMove)
     }
   }, [reduce, count])
 

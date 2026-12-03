@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { formatAddress, site } from '../../content/site'
+import { contact, formatAddress, maps, phoneUrl, site } from '../../content/site'
 import { useFocusTrap, useScrollLock } from '../../lib/hooks'
 import { EASE, fadeUp, stagger } from '../../lib/motion'
-import { handleAnchorClick, scrollToSection } from '../../lib/utils'
+import { handleAnchorClick } from '../../lib/utils'
 import { Button } from '../ui/Button'
+import { Phone } from '../ui/Icons'
 
 interface MobileMenuProps {
   open: boolean
@@ -79,18 +80,12 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             <motion.div variants={fadeUp} className="mt-10 border-t border-sand/10 pt-6">
               <p className="eyebrow text-gold">Endereço</p>
               <p className="mt-3 text-sm leading-relaxed text-sand/75">{formatAddress().join(' · ')}</p>
-              <div className="mt-6">
-                <Button
-                  href="#localizacao"
-                  variant="primary"
-                  size="md"
-                  icon="arrow"
-                  onClick={() => {
-                    onClose()
-                    scrollToSection('localizacao')
-                  }}
-                >
-                  Como chegar
+              <div className="mt-6 flex flex-col gap-3">
+                <Button href={maps.directions} external variant="primary" size="md" icon="external" block>
+                  {site.location.routeLabel}
+                </Button>
+                <Button href={phoneUrl()} variant="outline" size="md" icon={<Phone className="h-4 w-4" />} block>
+                  {contact.phone}
                 </Button>
               </div>
             </motion.div>

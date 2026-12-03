@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useScroll } from 'framer-motion'
 import { T } from '../../lib/motion'
-import { prefersReducedMotion } from '../../lib/utils'
+import { scrollToTarget } from '../../lib/smooth'
 import { ArrowUp } from '../ui/Icons'
 
 /** Botão voltar ao topo com anel de progresso da rolagem. */
@@ -21,9 +21,9 @@ export function BackToTop() {
       {visible && (
         <motion.button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
+          onClick={() => scrollToTarget(0)}
           aria-label="Voltar ao topo"
-          className="group fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-coal/80 text-sand backdrop-blur-md transition-colors duration-300 hover:text-gold sm:bottom-7 sm:right-7"
+          className="group fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-coal/85 text-sand backdrop-blur-md transition-colors duration-300 hover:text-gold sm:bottom-7 sm:right-7"
           initial={{ opacity: 0, scale: 0.6, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 12 }}

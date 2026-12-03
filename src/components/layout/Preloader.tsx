@@ -97,7 +97,7 @@ export function Preloader({ ready, onReveal }: PreloaderProps) {
             </motion.p>
 
             <motion.span
-              className="mt-4 text-[10px] font-semibold uppercase tracking-[0.42em] text-sand/45"
+              className="mt-4 text-[10px] font-semibold uppercase tracking-[0.42em] text-sand/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.95, duration: 0.9, ease: EASE.cubic }}

@@ -1,59 +1,21 @@
-import { address, contact, formatAddress, instagramUrl, maps, phoneUrl, site, whatsappUrl } from '../../content/site'
+import { address, contact, dataSource, formatAddress, hours, maps, phoneUrl, site } from '../../content/site'
+import { useOpenStatus } from '../../lib/hooks'
 import { handleAnchorClick } from '../../lib/utils'
-import { ArrowUpRight, Instagram, MapPin, Phone, WhatsApp } from '../ui/Icons'
+import { ArrowUpRight, Clock, MapPin, Phone } from '../ui/Icons'
 import { FlameEmblem } from '../ui/FlameEmblem'
+import { StatusBadge } from '../ui/StatusBadge'
 
 interface FooterProps {
   onOpenCredits: () => void
 }
 
-/** Canal de contato: link oficial quando confirmado, "A confirmar" caso contrário. */
-function ContactRow({
-  icon,
-  label,
-  value,
-  href,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string | null
-  href?: string
-}) {
-  const content = (
-    <>
-      <span className="text-gold">{icon}</span>
-      <span className="flex flex-col">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sand/45">{label}</span>
-        <span className="mt-1 text-sm text-sand/85">{value ?? site.location.pendingLabel}</span>
-      </span>
-    </>
-  )
-
-  if (value && href) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group flex items-start gap-3.5 transition-colors duration-300 hover:text-gold"
-      >
-        {content}
-      </a>
-    )
-  }
-
-  return (
-    <div className="flex items-start gap-3.5" aria-label={`${label}: ${site.location.pendingLabel}`}>
-      {content}
-    </div>
-  )
-}
-
+/** Rodapé: marca, endereço, contato, horário e navegação. */
 export function Footer({ onOpenCredits }: FooterProps) {
   const year = new Date().getFullYear()
+  const status = useOpenStatus()
 
   return (
-    <footer className="relative border-t border-sand/10 bg-coal pt-20 pb-24 sm:pb-20">
+    <footer className="relative border-t border-line bg-coal pt-20 pb-28 sm:pb-24">
       <div className="container-x">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
@@ -74,7 +36,9 @@ export function Footer({ onOpenCredits }: FooterProps) {
               </span>
             </a>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-sand/75">{site.footer.description}</p>
-            <p className="mt-5 max-w-sm text-xs leading-relaxed text-sand/45">{site.footer.demoNote}</p>
+            <div className="mt-6">
+              <StatusBadge status={status} />
+            </div>
           </div>
 
           <div className="lg:col-span-3">
@@ -103,26 +67,26 @@ export function Footer({ onOpenCredits }: FooterProps) {
           <div className="lg:col-span-3">
             <h2 className="eyebrow font-sans text-gold">{site.footer.contactTitle}</h2>
             <div className="mt-5 space-y-4">
-              <ContactRow
-                icon={<Instagram className="h-5 w-5" />}
-                label="Instagram"
-                value={contact.instagram ? `@${contact.instagram.replace(/^@/, '')}` : null}
-                href={contact.instagram ? instagramUrl(contact.instagram) : undefined}
-              />
-              <ContactRow
-                icon={<WhatsApp className="h-5 w-5" />}
-                label="WhatsApp"
-                value={contact.whatsapp}
-                href={contact.whatsapp ? whatsappUrl(contact.whatsapp) : undefined}
-              />
-              {contact.phone && (
-                <ContactRow
-                  icon={<Phone className="h-5 w-5" />}
-                  label="Telefone"
-                  value={contact.phone}
-                  href={phoneUrl(contact.phone)}
-                />
-              )}
+              <a href={phoneUrl()} className="group flex items-start gap-3.5 transition-colors duration-300 hover:text-gold">
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <span className="flex flex-col">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sand/60">
+                    {site.location.phoneLabel}
+                  </span>
+                  <span className="mt-1 text-sm text-sand/85">{contact.phone}</span>
+                </span>
+              </a>
+              <div className="flex items-start gap-3.5">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <span className="flex flex-col">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sand/60">
+                    {site.location.hoursLabel}
+                  </span>
+                  <span className="mt-1 text-sm text-sand/85">
+                    {hours.label} · {hours.days}
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -144,14 +108,7 @@ export function Footer({ onOpenCredits }: FooterProps) {
           </div>
         </div>
 
-        {/* Wordmark monumental (detalhe editorial) */}
-        <div className="mt-16 overflow-hidden" aria-hidden="true">
-          <p className="select-none whitespace-nowrap text-center font-display text-[clamp(2.4rem,12vw,12rem)] font-medium uppercase leading-[0.82] tracking-[0.06em] text-sand/[0.055]">
-            {site.brand.name}
-          </p>
-        </div>
-
-        <div className="mt-10 flex flex-col gap-4 border-t border-sand/10 pt-6 text-xs text-sand/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-4 border-t border-line pt-6 text-xs text-sand/65 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {site.brand.name}. {site.footer.rights}
           </p>
@@ -168,6 +125,10 @@ export function Footer({ onOpenCredits }: FooterProps) {
             </button>
           </div>
         </div>
+
+        <p className="mt-6 max-w-3xl text-[11px] leading-relaxed text-sand/55">
+          {site.footer.photosNote} {dataSource}
+        </p>
       </div>
     </footer>
   )
