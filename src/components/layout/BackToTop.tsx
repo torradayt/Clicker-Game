@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useScroll } from 'framer-motion'
 import { T } from '../../lib/motion'
 import { scrollToTarget } from '../../lib/smooth'
+import { cn } from '../../lib/utils'
 import { ArrowUp } from '../ui/Icons'
 
 /** Botão voltar ao topo com anel de progresso da rolagem. */
-export function BackToTop() {
+export function BackToTop({ raised = false }: { raised?: boolean }) {
   const { scrollYProgress } = useScroll()
   const [visible, setVisible] = useState(false)
 
@@ -23,7 +24,11 @@ export function BackToTop() {
           type="button"
           onClick={() => scrollToTarget(0)}
           aria-label="Voltar ao topo"
-          className="group fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-coal/85 text-sand backdrop-blur-md transition-colors duration-300 hover:text-gold sm:bottom-7 sm:right-7"
+          className={cn(
+            'group fixed right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-coal/85 text-sand backdrop-blur-md transition-colors duration-300 hover:text-gold sm:right-7',
+            // Acima da barra de ações rápidas no mobile.
+            raised ? 'bottom-[5.25rem] lg:bottom-7' : 'bottom-5 sm:bottom-7',
+          )}
           initial={{ opacity: 0, scale: 0.6, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 12 }}

@@ -50,6 +50,8 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
           role="dialog"
           aria-modal="true"
           aria-label={`Fotografia: ${item.title}`}
+          // A navegação e o fechamento já têm sons próprios.
+          data-sfx="none"
           className="fixed inset-0 z-[80] flex flex-col bg-coal/95 backdrop-blur-lg"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -70,7 +72,16 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
             </button>
           </header>
 
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 sm:px-20">
+          <div
+            className="relative flex min-h-0 flex-1 items-center justify-center px-3 sm:px-20"
+            // Clicar fora da imagem (e dos botões) fecha a galeria.
+            onClick={(event) => {
+              const target = event.target
+              if (target instanceof HTMLImageElement) return
+              if (target instanceof Element && target.closest('button, a')) return
+              onClose()
+            }}
+          >
             <button
               type="button"
               onClick={() => onNavigate(-1)}
@@ -127,6 +138,7 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
               <p className="mt-1 font-display text-display-sm font-medium text-white">{item.title}</p>
             </div>
             <p className="text-xs text-sand/65">
+              <span className="hidden sm:inline">Setas ← → navegam · Esc fecha · </span>
               Foto: {photo.credit.author} — Unsplash
             </p>
           </footer>

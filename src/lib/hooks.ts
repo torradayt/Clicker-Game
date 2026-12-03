@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { useInView } from 'framer-motion'
 import { getOpenStatus, type OpenStatus } from '../content/site'
+import { isSoundEnabled, playSfx, subscribeSound, type SfxName } from './sound'
 import { setSmoothScrollLocked } from './smooth'
 
 /** Media query reativa (SSR-safe). */
@@ -107,6 +108,22 @@ export function useOpenStatus(): OpenStatus {
   }, [])
 
   return status
+}
+
+/** Preferência de sons (persistente), reativa. */
+export function useSoundEnabled(): boolean {
+  return useSyncExternalStore(subscribeSound, isSoundEnabled, () => true)
+}
+
+/** Toca um som quando um estado booleano muda (ignora a montagem inicial). */
+export function useToggleSfx(open: boolean, onOpen: SfxName, onClose: SfxName = 'close'): void {
+  const previous = useRef(open)
+
+  useEffect(() => {
+    if (previous.current === open) return
+    previous.current = open
+    playSfx(open ? onOpen : onClose)
+  }, [open, onOpen, onClose])
 }
 
 const FOCUSABLE =

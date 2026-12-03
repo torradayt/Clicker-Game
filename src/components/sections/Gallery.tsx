@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { site, type GalleryItem } from '../../content/site'
 import { EASE } from '../../lib/motion'
+import { playSfx } from '../../lib/sound'
 import { cn } from '../../lib/utils'
 import { ArrowLeft, ArrowRight } from '../ui/Icons'
 import { Magnetic } from '../ui/Magnetic'
@@ -176,6 +177,7 @@ export function Gallery({ onOpen }: GalleryProps) {
   const step = (direction: -1 | 1) => {
     const track = trackRef.current
     if (!track) return
+    playSfx(direction === 1 ? 'next' : 'prev')
     const tiles = Array.from(track.children) as HTMLElement[]
     const target = tiles[Math.min(Math.max(active + direction, 0), tiles.length - 1)]
     if (!target) return
@@ -230,12 +232,12 @@ export function Gallery({ onOpen }: GalleryProps) {
               {site.gallery.hint}
             </p>
             <Magnetic>
-              <button type="button" onClick={() => step(-1)} disabled={!canPrev} aria-label="Imagem anterior" className={navButton}>
+              <button type="button" onClick={() => step(-1)} disabled={!canPrev} aria-label="Imagem anterior" data-sfx="none" className={navButton}>
                 <ArrowLeft className="h-5 w-5" />
               </button>
             </Magnetic>
             <Magnetic>
-              <button type="button" onClick={() => step(1)} disabled={!canNext} aria-label="Próxima imagem" className={navButton}>
+              <button type="button" onClick={() => step(1)} disabled={!canNext} aria-label="Próxima imagem" data-sfx="none" className={navButton}>
                 <ArrowRight className="h-5 w-5" />
               </button>
             </Magnetic>

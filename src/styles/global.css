@@ -218,6 +218,12 @@
   pointer-events: auto;
 }
 
+/* Com o cursor personalizado ativo, o cursor nativo fica oculto. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
 /* ── Textura de grão (detalhe cinematográfico) ─────────────── */
 .grain-overlay {
   position: fixed;

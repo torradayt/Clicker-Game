@@ -3,17 +3,20 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { contact, formatAddress, maps, phoneUrl, site } from '../../content/site'
 import { useFocusTrap, useScrollLock } from '../../lib/hooks'
 import { EASE, fadeUp, stagger } from '../../lib/motion'
-import { handleAnchorClick } from '../../lib/utils'
+import { handleAnchorClick, cn } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { Phone } from '../ui/Icons'
+import { SoundToggle } from '../ui/SoundToggle'
 
 interface MobileMenuProps {
   open: boolean
   onClose: () => void
+  /** Seção visível no momento (destacada no menu). */
+  active: string
 }
 
 /** Menu mobile com abertura por máscara e links escalonados. */
-export function MobileMenu({ open, onClose }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, active }: MobileMenuProps) {
   const panel = useRef<HTMLDivElement>(null)
 
   useScrollLock(open)
@@ -58,23 +61,36 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
             variants={stagger(0.07, 0.32)}
           >
             <ul>
-              {site.nav.map((item, index) => (
-                <li key={item.id} className="overflow-hidden">
-                  <motion.a
-                    variants={fadeUp}
-                    href={`#${item.id}`}
-                    onClick={(event) => handleAnchorClick(event, `#${item.id}`, onClose)}
-                    className="group flex items-baseline gap-4 py-2 font-display text-display-md font-medium text-sand transition-colors duration-300 hover:text-gold"
-                  >
-                    <span className="font-sans text-[11px] font-semibold tracking-[0.3em] text-gold/70">
-                      0{index + 1}
-                    </span>
-                    <span className="transition-transform duration-700 ease-expo group-hover:translate-x-2">
-                      {item.label}
-                    </span>
-                  </motion.a>
-                </li>
-              ))}
+              {site.nav.map((item, index) => {
+                const isCurrent = active === item.id
+                return (
+                  <li key={item.id} className="overflow-hidden">
+                    <motion.a
+                      variants={fadeUp}
+                      href={`#${item.id}`}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      onClick={(event) => handleAnchorClick(event, `#${item.id}`, onClose)}
+                      className={cn(
+                        'group flex items-baseline gap-4 py-2 font-display text-display-md font-medium transition-colors duration-300 hover:text-gold',
+                        isCurrent ? 'text-gold' : 'text-sand',
+                      )}
+                    >
+                      <span className="font-sans text-[11px] font-semibold tracking-[0.3em] text-gold/70">
+                        0{index + 1}
+                      </span>
+                      <span className="transition-transform duration-700 ease-expo group-hover:translate-x-2">
+                        {item.label}
+                      </span>
+                      {isCurrent && (
+                        <span
+                          aria-hidden="true"
+                          className="ml-1 h-1.5 w-1.5 self-center rounded-full bg-gold"
+                        />
+                      )}
+                    </motion.a>
+                  </li>
+                )
+              })}
             </ul>
 
             <motion.div variants={fadeUp} className="mt-10 border-t border-sand/10 pt-6">
@@ -87,6 +103,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <Button href={phoneUrl()} variant="outline" size="md" icon={<Phone className="h-4 w-4" />} block>
                   {contact.phone}
                 </Button>
+                <SoundToggle withLabel />
               </div>
             </motion.div>
           </motion.nav>

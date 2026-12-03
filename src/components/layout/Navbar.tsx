@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { site } from '../../content/site'
+import { contact, phoneUrl, site } from '../../content/site'
+import { useToggleSfx } from '../../lib/hooks'
 import { EASE } from '../../lib/motion'
 import { cn, handleAnchorClick } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { FlameEmblem } from '../ui/FlameEmblem'
+import { Phone } from '../ui/Icons'
+import { SoundToggle } from '../ui/SoundToggle'
 import { MobileMenu } from './MobileMenu'
 
 interface NavbarProps {
@@ -26,6 +29,9 @@ export function Navbar({ ready, active }: NavbarProps) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  // Som de abertura/fechamento do menu.
+  useToggleSfx(menuOpen, 'open', 'close')
 
   // O indicador segue o item sob o cursor e, ao sair, volta para a seção ativa.
   const current = hovered ?? (active === 'inicio' ? null : active)
@@ -101,37 +107,51 @@ export function Navbar({ ready, active }: NavbarProps) {
             })}
           </nav>
 
-          <div className="hidden xl:block">
-            <Button href="#localizacao" variant="outline" size="sm" icon="arrow">
-              Como chegar
-            </Button>
-          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <a
+              href={phoneUrl()}
+              aria-label={`Ligar para ${contact.phone}`}
+              className="hidden items-center gap-2 px-2 text-xs font-medium text-sand/80 transition-colors duration-300 hover:text-gold xl:inline-flex"
+            >
+              <Phone className="h-4 w-4 text-gold" />
+              {contact.phone}
+            </a>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-controls="menu-mobile"
-            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-            className="relative flex h-11 w-11 items-center justify-center lg:hidden"
-          >
-            <motion.span
-              aria-hidden="true"
-              className="absolute h-px w-6 bg-sand"
-              animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
-              transition={{ duration: 0.5, ease: EASE.expo }}
-            />
-            <motion.span
-              aria-hidden="true"
-              className="absolute h-px w-6 bg-sand"
-              animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
-              transition={{ duration: 0.5, ease: EASE.expo }}
-            />
-          </button>
+            <div className="hidden xl:block">
+              <Button href="#localizacao" variant="outline" size="sm" icon="arrow">
+                Como chegar
+              </Button>
+            </div>
+
+            <SoundToggle />
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="menu-mobile"
+              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+              data-sfx="none"
+              className="relative flex h-11 w-11 items-center justify-center lg:hidden"
+            >
+              <motion.span
+                aria-hidden="true"
+                className="absolute h-px w-6 bg-sand"
+                animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
+                transition={{ duration: 0.5, ease: EASE.expo }}
+              />
+              <motion.span
+                aria-hidden="true"
+                className="absolute h-px w-6 bg-sand"
+                animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
+                transition={{ duration: 0.5, ease: EASE.expo }}
+              />
+            </button>
+          </div>
         </div>
       </motion.header>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} active={active} />
     </>
   )
 }
