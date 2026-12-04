@@ -36,3 +36,18 @@ npm run lint
 - Cursor: em dispositivos com mouse, o cursor nativo fica oculto e dá lugar a um cursor próprio (`src/components/ui/Cursor.tsx`): ponto que acompanha o ponteiro exatamente e anel que cresce sobre links, exibe rótulos ("Ver", "Arraste") e comprime ao clicar. Em telas de toque e com "reduzir movimento" o cursor nativo permanece.
 - Sons: os efeitos são sintetizados no navegador com a Web Audio API (`src/lib/sound.ts`) — não há arquivos de áudio, portanto não há custo nem licença. Há um botão de ligar/desligar no cabeçalho e no menu; a preferência fica salva em `localStorage` (`guacu-grill:sound`). O áudio só começa após o primeiro clique ou tecla.
 - Barra de ações do mobile (`src/components/layout/MobileActions.tsx`): atalhos para ligar e traçar a rota, exibidos depois do hero e ocultos no rodapé.
+
+### Deploy na Vercel
+
+`scripts/deploy-vercel.mjs` publica o site pela API REST, sem CLI nem conector:
+
+```bash
+VERCEL_TOKEN=... node scripts/deploy-vercel.mjs
+```
+
+- Cria (ou reutiliza) o projeto `guacu-grill` como Vite — `npm ci`, `npm run build`, saída `dist`, as mesmas definições de `vercel.json`.
+- Envia os arquivos do repositório por SHA (`POST /v2/files`). `node_modules`, `dist`, `.git`, `.vercel`, `.env*` e `*.log` ficam de fora; `package-lock.json` entra.
+- Grava `SITE_URL` como variável de ambiente do projeto e refaz o build, para que canonical, `og:url` e sitemap apontem para a URL de produção. Para um domínio próprio: `SITE_URL=https://seudominio.com.br VERCEL_TOKEN=... node scripts/deploy-vercel.mjs`.
+- Opções: `--dry-run` (lista arquivos e configurações, sem chamar a API) e `--single` (um único deployment). `VERCEL_PROJECT` e `VERCEL_TEAM_ID` sobrescrevem o nome do projeto e o time.
+
+O token é lido só da variável de ambiente, nunca de um arquivo. Revogue-o depois do deploy.
