@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Poster Lab — posterize, low poly, stop motion e retículas</title>
+<meta name="description" content="Ferramenta de pôster: cortes poligonais low poly, posterize com poucas cores, efeito stop motion e retículas — tudo no navegador.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◭</span>
+    <span class="brand-name">Poster&nbsp;Lab</span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-view="posterize">Posterizar</button>
+    <button class="tab" data-view="lowpoly">Cortes poligonais</button>
+    <button class="tab" data-view="stopmotion">Stop motion</button>
+    <button class="tab" data-view="grid">Retículas</button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnPaste" title="Colar do clipboard (Ctrl+V)">Colar</button>
+    <button class="btn primary" id="btnImport">Importar imagem</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <section class="stage" id="stage">
+    <div class="stage-inner">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="preview"></canvas>
+      </div>
+      <div class="drop-hint" id="dropHint">
+        <div class="drop-hint-inner">
+          <div class="drop-icon">◭</div>
+          <h1>Arraste uma imagem</h1>
+          <p>PNG com fundo transparente funciona melhor. JPG, WEBP e colar (Ctrl+V) também valem.</p>
+          <div class="drop-actions">
+            <button class="btn primary lg" id="btnPick">Escolher imagem</button>
+            <button class="btn ghost lg" id="btnSample">Usar exemplo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-bar">
+      <span class="meta" id="metaInfo">nenhuma imagem</span>
+      <div class="stage-tools">
+        <button class="btn mini" id="btnFit" title="Ajustar visualização">Ajustar</button>
+        <button class="btn mini" id="btnReplace">Trocar imagem</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+
+    <!-- ================= POSTERIZE ================= -->
+    <div class="view" data-view="posterize">
+      <div class="panel-head">
+        <h2>Posterizar</h2>
+        <button class="btn dice" data-dice="posterize" title="Variação aleatória">⚄</button>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Fundo</label>
+        <div class="seg" data-seg="pzBg" data-target="pz.bg">
+          <button data-val="white">Branco</button>
+          <button data-val="color">Cor</button>
+          <button data-val="transparent">Nada</button>
+        </div>
+        <div class="row" data-when="pzBg=color">
+          <label>Cor</label>
+          <input type="color" data-bind="pz.bgColor" value="#ffffff">
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Cortar fundo</label>
+        <div class="seg small" data-seg="pzMask" data-target="pz.mask">
+          <button data-val="alpha">Transparente</button>
+          <button data-val="light">Claro</button>
+          <button data-val="dark">Escuro</button>
+          <button data-val="chroma">Cor</button>
+        </div>
+        <div class="row" data-when="pzMask=chroma">
+          <label>Cor a remover</label>
+          <input type="color" data-bind="pz.chroma" value="#ffffff">
+        </div>
+        <div class="row" data-when="pzMask=chroma">
+          <label>Tolerância</label>
+          <input type="range" min="0" max="120" step="1" data-bind="pz.chromaTol" data-num>
+          <output></output>
+        </div>
+        <div class="row" data-when="pzMask=light">
+          <label>Limiar</label>
+          <input type="range" min="80" max="250" step="1" data-bind="pz.lightT" data-num>
+          <output></output>
+        </div>
+        <div class="row" data-when="pzMask=dark">
+          <label>Limiar</label>
+          <input type="range" min="5" max="170" step="1" data-bind="pz.darkT" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Limpar borda</label>
+          <input type="range" min="0" max="8" step="1" data-bind="pz.clean" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Margem</label>
+          <input type="range" min="-6" max="6" step="1" data-bind="pz.erode" data-num>
+          <output></output>
+        </div>
+        <label class="check"><input type="checkbox" data-bind="pz.invert"> Inverter recorte</label>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Cores</label>
+        <div class="seg small" data-seg="pzMode" data-target="pz.mode">
+          <button data-val="auto">Automático</button>
+          <button data-val="palette">Paleta</button>
+          <button data-val="duotone">Duotone</button>
+        </div>
+        <div class="row" data-when="!pzMode=palette">
+          <label>Níveis</label>
+          <input type="range" min="2" max="10" step="1" data-bind="pz.levels" data-num>
+          <output></output>
+        </div>
+        <div class="palettes" id="pzPalettes"></div>
+        <div class="row" data-when="pzMode=duotone">
+          <label>Cor 1</label>
+          <input type="color" data-bind="pz.duo1" value="#1b1b1b">
+        </div>
+        <div class="row" data-when="pzMode=duotone">
+          <label>Cor 2</label>
+          <input type="color" data-bind="pz.duo2" value="#f2e6c9">
+        </div>
+        <div class="row">
+          <label>Contraste</label>
+          <input type="range" min="-60" max="80" step="2" data-bind="pz.contrast" data-num>
+          <output></output>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Textura</label>
+        <div class="row">
+          <label>Deslocamento</label>
+          <input type="range" min="0" max="18" step="1" data-bind="pz.glitch" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Ruído</label>
+          <input type="range" min="0" max="100" step="1" data-bind="pz.grain" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Contorno</label>
+          <input type="range" min="0" max="10" step="1" data-bind="pz.edge" data-num>
+          <output></output>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= LOW POLY ================= -->
+    <div class="view" data-view="lowpoly">
+      <div class="panel-head">
+        <h2>Cortes poligonais</h2>
+        <button class="btn dice" data-dice="lowpoly" title="Variação aleatória">⚄</button>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Malha</label>
+        <div class="row">
+          <label>Densidade</label>
+          <input type="range" min="60" max="2600" step="20" data-bind="lp.points" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Irregularidade</label>
+          <input type="range" min="0" max="100" step="1" data-bind="lp.jitter" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Relaxar malha</label>
+          <input type="range" min="0" max="3" step="1" data-bind="lp.relax" data-num>
+          <output></output>
+        </div>
+        <label class="check"><input type="checkbox" data-bind="lp.border"> Pontos na borda</label>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Cor de cada face</label>
+        <div class="seg small" data-seg="lpColorMode" data-target="lp.colorMode">
+          <button data-val="average">Média</button>
+          <button data-val="flat">Dominante</button>
+          <button data-val="poster">Poster</button>
+        </div>
+        <div class="row" data-when="lpColorMode=poster">
+          <label>Níveis</label>
+          <input type="range" min="2" max="8" step="1" data-bind="lp.levels" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Desvio de tom</label>
+          <input type="range" min="0" max="40" step="1" data-bind="lp.hue" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Saturação</label>
+          <input type="range" min="0" max="180" step="2" data-bind="lp.sat" data-num>
+          <output></output>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Traço</label>
+        <div class="row">
+          <label>Espessura</label>
+          <input type="range" min="0" max="60" step="1" data-bind="lp.line" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Opacidade</label>
+          <input type="range" min="0" max="100" step="1" data-bind="lp.lineAlpha" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Cor do traço</label>
+          <input type="color" data-bind="lp.lineColor" value="#141414">
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Cena</label>
+        <div class="seg small" data-seg="lpBg" data-target="lp.bg">
+          <button data-val="white">Branco</button>
+          <button data-val="color">Cor</button>
+          <button data-val="transparent">Nada</button>
+        </div>
+        <div class="row" data-when="lpBg=color">
+          <label>Cor</label>
+          <input type="color" data-bind="lp.bgColor" value="#ffffff">
+        </div>
+        <div class="row">
+          <label>Textura</label>
+          <input type="range" min="0" max="100" step="1" data-bind="lp.texture" data-num>
+          <output></output>
+        </div>
+        <label class="check"><input type="checkbox" data-bind="lp.cutout"> Só dentro da figura</label>
+      </div>
+    </div>
+
+    <!-- ================= STOP MOTION ================= -->
+    <div class="view" data-view="stopmotion">
+      <div class="panel-head">
+        <h2>Stop motion</h2>
+        <button class="btn dice" data-dice="stopmotion" title="Variação aleatória">⚄</button>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Movimento</label>
+        <div class="row">
+          <label>Frames</label>
+          <input type="range" min="4" max="48" step="1" data-bind="sm.frames" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Velocidade</label>
+          <input type="range" min="4" max="24" step="1" data-bind="sm.fps" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Passo X</label>
+          <input type="range" min="-60" max="60" step="1" data-bind="sm.dx" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Passo Y</label>
+          <input type="range" min="-60" max="60" step="1" data-bind="sm.dy" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Giro</label>
+          <input type="range" min="-20" max="20" step="1" data-bind="sm.rot" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Escala</label>
+          <input type="range" min="-20" max="20" step="1" data-bind="sm.scale" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Duração (frames repetidos)</label>
+          <input type="range" min="1" max="3" step="1" data-bind="sm.hold" data-num>
+          <output></output>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Textura de filme</label>
+        <div class="row">
+          <label>Flicker</label>
+          <input type="range" min="0" max="100" step="1" data-bind="sm.flicker" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Grão</label>
+          <input type="range" min="0" max="100" step="1" data-bind="sm.grain" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Rastro</label>
+          <input type="range" min="0" max="100" step="1" data-bind="sm.trail" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Salto</label>
+          <input type="range" min="0" max="100" step="1" data-bind="sm.jump" data-num>
+          <output></output>
+        </div>
+        <div class="seg small" data-seg="smBg" data-target="sm.bg">
+          <button data-val="white">Fundo branco</button>
+          <button data-val="transparent">Transparente</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Saída</label>
+        <div class="stack">
+          <button class="btn primary wide" id="btnGif">Baixar GIF animado</button>
+          <button class="btn ghost wide" id="btnWebm">Baixar vídeo (WebM)</button>
+          <button class="btn ghost wide" id="btnFrames">Baixar frames (PNG)</button>
+        </div>
+        <p class="hint">Dica: exporte os frames e monte o vídeo no Premiere/CapCut para controle total.</p>
+      </div>
+    </div>
+
+    <!-- ================= GRID ================= -->
+    <div class="view" data-view="grid">
+      <div class="panel-head">
+        <h2>Retículas</h2>
+        <button class="btn dice" data-dice="grid" title="Variação aleatória">⚄</button>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Tipo</label>
+        <div class="seg small" data-seg="grType" data-target="gr.type">
+          <button data-val="thirds">Terceiros</button>
+          <button data-val="square">Quadriculado</button>
+          <button data-val="dots">Pontos</button>
+          <button data-val="iso">Isométrica</button>
+          <button data-val="halftone">Halftone</button>
+        </div>
+        <div class="row">
+          <label>Espaçamento</label>
+          <input type="range" min="8" max="180" step="1" data-bind="gr.gap" data-num>
+          <output></output>
+        </div>
+        <div class="row">
+          <label>Espessura</label>
+          <input type="range" min="0.2" max="12" step="0.2" data-bind="gr.weight" data-num>
+          <output></output>
+        </div>
+        <div class="row" data-when="!grType=thirds">
+          <label>Opacidade</label>
+          <input type="range" min="0" max="100" step="1" data-bind="gr.alpha" data-num>
+          <output></output>
+        </div>
+        <label class="check"><input type="checkbox" data-bind="gr.margin" checked> Margens do pôster</label>
+        <label class="check"><input type="checkbox" data-bind="gr.crop"> Cortar linhas com a figura</label>
+        <label class="check"><input type="checkbox" data-bind="gr.showOnPoster"> Aplicar também no pôster final</label>
+      </div>
+
+      <div class="group">
+        <label class="row-label">Cor das linhas</label>
+        <div class="seg small" data-seg="grColor" data-target="gr.color">
+          <button data-val="fixed">Escolhida</button>
+          <button data-val="sample">Da imagem</button>
+          <button data-val="multi">Paleta</button>
+        </div>
+        <div class="row" data-when="grColor=fixed">
+          <label>Cor</label>
+          <input type="color" data-bind="gr.fixed" value="#111111">
+        </div>
+        <div class="row" data-when="grColor=sample">
+          <label>Dessaturar</label>
+          <input type="range" min="0" max="100" step="1" data-bind="gr.desat" data-num>
+          <output></output>
+        </div>
+        <div class="row" data-when="grColor=sample">
+          <label>Escurecer</label>
+          <input type="range" min="-60" max="60" step="1" data-bind="gr.shade" data-num>
+          <output></output>
+        </div>
+        <div class="palettes" id="grPalettes"></div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<footer class="exportbar">
+  <div class="export-left">
+    <span class="dot"></span>
+    <span id="statusText">Pronto</span>
+  </div>
+  <div class="export-right">
+    <label class="scale">
+      <span>Escala</span>
+      <select id="exportScale">
+        <option value="1">1×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2" selected>2×</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+    <button class="btn primary" id="btnExport">Baixar pôster PNG</button>
+  </div>
+</footer>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
