@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { address, contact, formatAddress, hours, maps, phoneUrl, site } from '../../content/site'
 import { useOpenStatus } from '../../lib/hooks'
 import { T } from '../../lib/motion'
-import { playSfx } from '../../lib/sound'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { ArrowUpRight, Check, Clock, Copy, MapPin, Phone } from '../ui/Icons'
@@ -65,7 +64,6 @@ export function Location() {
     void copyText(`${address.street}, ${address.number} - ${address.district}, ${address.city} - ${address.state}`).then(
       (ok) => {
         if (!ok) return
-        playSfx('success')
         setCopied(true)
         window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setCopied(false), 2400)
@@ -100,15 +98,13 @@ export function Location() {
               <Button href={maps.directions} external variant="primary" size="lg" icon="external" block className="sm:w-auto">
                 {site.location.routeLabel}
               </Button>
-              {/* O botão de copiar tem som próprio de confirmação. */}
-              <div data-sfx="none">
-                <Button
-                  onClick={onCopy}
-                  variant="outline"
-                  size="lg"
-                  block
-                  className="sm:w-auto"
-                  icon={
+              <Button
+                onClick={onCopy}
+                variant="outline"
+                size="lg"
+                block
+                className="sm:w-auto"
+                icon={
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={copied ? 'check' : 'copy'}
@@ -123,9 +119,8 @@ export function Location() {
                   </AnimatePresence>
                 }
               >
-                  {copied ? site.location.copiedLabel : site.location.copyLabel}
-                </Button>
-              </div>
+                {copied ? site.location.copiedLabel : site.location.copyLabel}
+              </Button>
             </Reveal>
 
             <Reveal delay={0.38} className="mt-10 border-t border-line pt-8">

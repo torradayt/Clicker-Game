@@ -11,9 +11,6 @@ import type { ImageId } from './images'
 export interface NavItem {
   id: string
   label: string
-  /** Fotografia de referência exibida no menu fullscreen. */
-  image: ImageId
-  caption: string
 }
 
 export interface DishItem {
@@ -137,11 +134,11 @@ export const site = {
   },
 
   nav: [
-    { id: 'sobre', label: 'Sobre', image: 'about' as ImageId, caption: 'Churrasco e buffet todos os dias' },
-    { id: 'servicos', label: 'O que servimos', image: 'exp-buffet' as ImageId, caption: 'No salão ou para viagem' },
-    { id: 'pratos', label: 'Pratos', image: 'prato-picanha' as ImageId, caption: 'Exemplos ilustrativos' },
-    { id: 'galeria', label: 'Galeria', image: 'gal-mesa' as ImageId, caption: 'Imagens ilustrativas' },
-    { id: 'localizacao', label: 'Localização', image: 'exp-ambiente' as ImageId, caption: 'Av. Suécia, 250' },
+    { id: 'sobre', label: 'Sobre' },
+    { id: 'servicos', label: 'O que servimos' },
+    { id: 'pratos', label: 'Pratos' },
+    { id: 'galeria', label: 'Galeria' },
+    { id: 'localizacao', label: 'Localização' },
   ] as NavItem[],
 
   hero: {

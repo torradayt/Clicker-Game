@@ -12,7 +12,6 @@ import {
 } from 'framer-motion'
 import { site, type GalleryItem } from '../../content/site'
 import { EASE } from '../../lib/motion'
-import { playSfx } from '../../lib/sound'
 import { cn } from '../../lib/utils'
 import { ArrowLeft, ArrowRight } from '../ui/Icons'
 import { Magnetic } from '../ui/Magnetic'
@@ -369,7 +368,6 @@ export function Gallery({ onOpen }: GalleryProps) {
   }
 
   const step = (direction: -1 | 1) => {
-    playSfx(direction === 1 ? 'next' : 'prev')
     goTo(activeRef.current + direction)
   }
 
@@ -405,7 +403,6 @@ export function Gallery({ onOpen }: GalleryProps) {
                 onClick={() => step(-1)}
                 disabled={!canPrev}
                 aria-label="Imagem anterior"
-                data-sfx="none"
                 className={navButton}
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -417,7 +414,6 @@ export function Gallery({ onOpen }: GalleryProps) {
                 onClick={() => step(1)}
                 disabled={!canNext}
                 aria-label="Próxima imagem"
-                data-sfx="none"
                 className={navButton}
               >
                 <ArrowRight className="h-5 w-5" />

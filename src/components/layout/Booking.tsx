@@ -11,7 +11,6 @@ import {
 import { contact, phoneUrl, site } from '../../content/site'
 import { useFocusTrap, useScrollLock } from '../../lib/hooks'
 import { EASE } from '../../lib/motion'
-import { playSfx } from '../../lib/sound'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { FlameEmblem } from '../ui/FlameEmblem'
@@ -273,7 +272,6 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
           setTyping(false)
           push('bot', text)
           setStep(next)
-          playSfx('next')
         },
         reduceRef.current ? 250 : BOT_DELAY,
       )
@@ -288,7 +286,6 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
       () => {
         setTyping(false)
         push('bot', sim.greeting)
-        playSfx('next')
       },
       reduceRef.current ? 250 : BOT_DELAY,
     )
@@ -309,8 +306,7 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
     scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduceRef.current ? 'auto' : 'smooth' })
   }, [messages, typing])
 
-  const startErasing = useCallback((fromUser: boolean) => {
-    if (fromUser) playSfx('erase')
+  const startErasing = useCallback(() => {
     passRef.current = -1
     setStep(reduceRef.current ? 'done' : 'erasing')
   }, [])
@@ -318,7 +314,7 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
   // Após o aviso, a simulação se apaga sozinha.
   useEffect(() => {
     if (step !== 'reply') return
-    const id = window.setTimeout(() => startErasing(false), AUTO_ERASE_MS)
+    const id = window.setTimeout(() => startErasing(), AUTO_ERASE_MS)
     return () => window.clearTimeout(id)
   }, [startErasing, step])
 
@@ -358,7 +354,6 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
         push('bot', sim.reply)
         push('bot', sim.fallback)
         setStep('reply')
-        playSfx('next')
       },
       reduceRef.current ? 250 : 950,
     )
@@ -560,7 +555,7 @@ function Simulation({ onClose, onRestart }: SimulationProps) {
                 <button
                   type="button"
                   autoFocus
-                  onClick={() => startErasing(true)}
+                  onClick={() => startErasing()}
                   className="shrink-0 rounded-full border border-sand/20 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-sand transition-colors duration-300 hover:border-gold hover:text-gold"
                 >
                   Apagar agora

@@ -50,8 +50,6 @@ export function Lightbox({ index, onClose, onNavigate }: LightboxProps) {
           role="dialog"
           aria-modal="true"
           aria-label={`Fotografia: ${item.title}`}
-          // A navegação e o fechamento já têm sons próprios.
-          data-sfx="none"
           className="fixed inset-0 z-[80] flex flex-col bg-coal/95 backdrop-blur-lg"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
