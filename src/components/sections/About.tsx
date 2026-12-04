@@ -1,6 +1,7 @@
 import { hours, maps, price, rating, site } from '../../content/site'
 import { CountUp } from '../ui/CountUp'
 import { ArrowUpRight, Star } from '../ui/Icons'
+import { Parallax } from '../ui/Parallax'
 import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
 import { RevealImage } from '../ui/SmartImage'
@@ -68,11 +69,13 @@ export function About() {
         </div>
 
         <div className="lg:col-span-7">
-          <SectionHeading eyebrow={site.about.eyebrow} lines={site.about.titleLines} />
+          <Parallax speed={0.3}>
+            <SectionHeading eyebrow={site.about.eyebrow} lines={site.about.titleLines} />
 
-          <Reveal delay={0.15}>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">{site.about.text}</p>
-          </Reveal>
+            <Reveal delay={0.15}>
+              <p className="mt-7 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">{site.about.text}</p>
+            </Reveal>
+          </Parallax>
 
           <Reveal delay={0.25}>
             <ul className="mt-8 flex flex-wrap gap-2.5">
@@ -84,17 +87,19 @@ export function About() {
             </ul>
           </Reveal>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-3">
-            <Reveal delay={0.1} y={26}>
-              <Fact value={price.label} label="Por pessoa" hint="média estimada no Google" />
-            </Reveal>
-            <Reveal delay={0.18} y={26}>
-              <Fact value={hours.label} label={hours.days} hint="almoço" />
-            </Reveal>
-            <Reveal delay={0.26} y={26}>
-              <Fact value={`${rating.rank}º`} label={`de ${rating.total} restaurantes`} hint={`Mogi Guaçu · ${site.rating.rankSource}`} />
-            </Reveal>
-          </div>
+          <Parallax speed={0.75} className="mt-12">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Reveal delay={0.1} y={26}>
+                <Fact value={price.label} label="Por pessoa" hint="média estimada no Google" />
+              </Reveal>
+              <Reveal delay={0.18} y={26}>
+                <Fact value={hours.label} label={hours.days} hint="almoço" />
+              </Reveal>
+              <Reveal delay={0.26} y={26}>
+                <Fact value={`${rating.rank}º`} label={`de ${rating.total} restaurantes`} hint={`Mogi Guaçu · ${site.rating.rankSource}`} />
+              </Reveal>
+            </div>
+          </Parallax>
 
           <Reveal delay={0.3}>
             <a

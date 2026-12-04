@@ -366,6 +366,118 @@
         "unsplashId": "photo-1753727471014-efe38840c7c7",
         "camera": "Sony ILCE-7M4"
       }
+    },
+    {
+      "id": "prato-picanha",
+      "role": "dish",
+      "source": "image-search/unsplash-com-picanha-steak-grilled-plate-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Fatias de carne grelhada com ervas em um prato branco — fotografia de referência gastronômica",
+      "credit": {
+        "title": "grilled meat on plate",
+        "author": "Simona Todorova",
+        "profile": "https://unsplash.com/@therazkazi",
+        "page": "https://unsplash.com/photos/grilled-meat-on-plate-WuKFf6EGswY",
+        "unsplashId": "photo-1543900348-f03d06be7653",
+        "camera": "Sony ILCE-6000"
+      }
+    },
+    {
+      "id": "prato-costela",
+      "role": "dish",
+      "source": "image-search/unsplash-com-photos-ribs-barbecue-grill-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Costela assando na grelha, com o brilho da brasa — fotografia de referência gastronômica",
+      "credit": {
+        "title": "a rack of ribs cooking on a grill",
+        "author": "Brian Wegman",
+        "profile": "https://unsplash.com/@trytoscareme",
+        "page": "https://unsplash.com/photos/a-rack-of-ribs-cooking-on-a-grill-QtLYiB6P-KM",
+        "unsplashId": "photo-1679711246825-1f2bd51b16d0"
+      }
+    },
+    {
+      "id": "prato-espetinho",
+      "role": "dish",
+      "source": "image-search/unsplash-com-photos-skewers-grill-barbec-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Espetinhos com pedaços grelhados e legumes sobre a grelha — fotografia de referência gastronômica",
+      "credit": {
+        "title": "Skewers with meat and vegetables cooking on a grill",
+        "author": "Ted Balmer",
+        "profile": "https://unsplash.com/@midkiffaries",
+        "page": "https://unsplash.com/photos/skewers-with-meat-and-vegetables-cooking-on-a-grill-gHj_m1hQM3I",
+        "unsplashId": "photo-1775263895193-00169142a6d5",
+        "camera": "Apple iPhone 14 Pro"
+      }
+    },
+    {
+      "id": "prato-peixe",
+      "role": "dish",
+      "source": "image-search/unsplash-com-photos-grilled-fish-plate-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Peixes grelhados em um prato escuro, com limão — fotografia de referência gastronômica",
+      "credit": {
+        "title": "grilled fish on black round plate",
+        "author": "Lora Georgieva",
+        "profile": "https://unsplash.com/@lorageorge",
+        "page": "https://unsplash.com/photos/grilled-fish-on-black-round-plate-aGWRUSFzyBU",
+        "unsplashId": "photo-1628573587716-72312ed0df65",
+        "camera": "Fujifilm X100V"
+      }
+    },
+    {
+      "id": "prato-buffet",
+      "role": "dish",
+      "source": "image-search/unsplash-com-photos-salad-buffet-restaur-1.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Mesa de buffet com tigelas de saladas e legumes frescos — fotografia de referência gastronômica",
+      "credit": {
+        "title": "A table filled with lots of different types of food",
+        "author": "IRa Kang",
+        "profile": "https://unsplash.com/@lifeinkorea",
+        "page": "https://unsplash.com/photos/a-table-filled-with-lots-of-different-types-of-food-5SBwwjwMpzo",
+        "unsplashId": "photo-1720443000468-89d509202615"
+      }
+    },
+    {
+      "id": "prato-sobremesa",
+      "role": "dish",
+      "source": "image-search/unsplash-com-photos-cheesecake-dessert-p-5.jpg",
+      "widths": [
+        640,
+        1024,
+        1400
+      ],
+      "alt": "Fatia de cheesecake com calda de mirtilo em um prato branco — fotografia de referência gastronômica",
+      "credit": {
+        "title": "slice blueberry cheesecake pie on white ceramic plate",
+        "author": "Mink Mingle",
+        "profile": "https://unsplash.com/@minkmingle",
+        "page": "https://unsplash.com/photos/slice-blueberry-cheesecake-pie-on-white-ceramic-plate-LGNxQzYmeUk",
+        "unsplashId": "photo-1533134242443-d4fd215305ad",
+        "camera": "Fujifilm X-E2"
+      }
     }
   ]
 }

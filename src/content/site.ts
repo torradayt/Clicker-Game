@@ -11,6 +11,19 @@ import type { ImageId } from './images'
 export interface NavItem {
   id: string
   label: string
+  /** Fotografia de referência exibida no menu fullscreen. */
+  image: ImageId
+  caption: string
+}
+
+export interface DishItem {
+  id: string
+  name: string
+  tag: string
+  description: string
+  ingredients: string[]
+  details: { label: string; value: string }[]
+  image: ImageId
 }
 
 export interface GalleryItem {
@@ -63,7 +76,7 @@ export const price = {
 export const dataSource =
   'Telefone, horário, faixa de preço e avaliações: dados públicos do Google Maps (via Restaurant Guru), consultados em 3 de dezembro de 2026.'
 
-export const sectionIds = ['inicio', 'sobre', 'servicos', 'galeria', 'localizacao'] as const
+export const sectionIds = ['inicio', 'sobre', 'servicos', 'pratos', 'galeria', 'localizacao'] as const
 
 export const formatAddress = (): string[] => [
   `${address.street}, ${address.number}`,
@@ -124,10 +137,11 @@ export const site = {
   },
 
   nav: [
-    { id: 'sobre', label: 'Sobre' },
-    { id: 'servicos', label: 'O que servimos' },
-    { id: 'galeria', label: 'Galeria' },
-    { id: 'localizacao', label: 'Localização' },
+    { id: 'sobre', label: 'Sobre', image: 'about' as ImageId, caption: 'Churrasco e buffet todos os dias' },
+    { id: 'servicos', label: 'O que servimos', image: 'exp-buffet' as ImageId, caption: 'No salão ou para viagem' },
+    { id: 'pratos', label: 'Pratos', image: 'prato-picanha' as ImageId, caption: 'Exemplos ilustrativos' },
+    { id: 'galeria', label: 'Galeria', image: 'gal-mesa' as ImageId, caption: 'Imagens ilustrativas' },
+    { id: 'localizacao', label: 'Localização', image: 'exp-ambiente' as ImageId, caption: 'Av. Suécia, 250' },
   ] as NavItem[],
 
   hero: {
@@ -180,6 +194,107 @@ export const site = {
     mentions: ['Virado', 'Peixe', 'Filé americano', 'Queijada'],
   },
 
+  /**
+   * Pratos de exemplo (ilustrativos). Não são o cardápio oficial: servem
+   * apenas para demonstrar o formato. Substitua por itens reais quando
+   * o cardápio estiver disponível.
+   */
+  dishes: {
+    eyebrow: 'Pratos',
+    titleLines: ['Do buffet', 'à brasa.'],
+    badge: 'Conteúdo ilustrativo',
+    note: 'Exemplos de referência, não são o cardápio oficial. Para o cardápio real, fale com o restaurante.',
+    hint: 'Passe o cursor para ver os detalhes',
+    touchHint: 'Toque em um prato para ver os detalhes',
+    items: [
+      {
+        id: 'picanha',
+        name: 'Picanha',
+        tag: 'Brasa',
+        description: 'Corte nobre assado na brasa, servido em fatias.',
+        ingredients: ['Picanha', 'Sal grosso', 'Alho'],
+        details: [
+          { label: 'Preparo', value: 'Brasa' },
+          { label: 'Corte', value: 'Em fatias' },
+          { label: 'Serviço', value: 'Self-service' },
+        ],
+        image: 'prato-picanha' as ImageId,
+      },
+      {
+        id: 'costela',
+        name: 'Costela',
+        tag: 'Brasa',
+        description: 'Costela bovina assada devagar até ficar macia.',
+        ingredients: ['Costela bovina', 'Sal grosso', 'Pimenta-do-reino'],
+        details: [
+          { label: 'Preparo', value: 'Assada lentamente' },
+          { label: 'Ponto', value: 'Bem assada' },
+          { label: 'Serviço', value: 'Self-service' },
+        ],
+        image: 'prato-costela' as ImageId,
+      },
+      {
+        id: 'espetinho',
+        name: 'Espetinho',
+        tag: 'Grelha',
+        description: 'Espetinhos de carne e legumes grelhados na hora.',
+        ingredients: ['Carne', 'Legumes', 'Cebola', 'Pimentão'],
+        details: [
+          { label: 'Preparo', value: 'Grelha' },
+          { label: 'Porção', value: 'Unidades' },
+          { label: 'Serviço', value: 'Quente' },
+        ],
+        image: 'prato-espetinho' as ImageId,
+      },
+      {
+        id: 'peixe',
+        name: 'Peixe',
+        tag: 'Grelha',
+        description: 'Peixe assado na grelha com limão e ervas.',
+        ingredients: ['Peixe', 'Limão', 'Ervas', 'Azeite'],
+        details: [
+          { label: 'Preparo', value: 'Grelha' },
+          { label: 'Acompanha', value: 'Legumes' },
+          { label: 'Serviço', value: 'Na hora' },
+        ],
+        image: 'prato-peixe' as ImageId,
+      },
+      {
+        id: 'buffet',
+        name: 'Buffet',
+        tag: 'Self-service',
+        description: 'Saladas, massas e acompanhamentos do buffet completo.',
+        ingredients: ['Folhas', 'Tomate', 'Cenoura', 'Massas'],
+        details: [
+          { label: 'Serviço', value: 'Self-service' },
+          { label: 'Acompanha', value: 'Churrasco' },
+          { label: 'Opções', value: 'Variadas' },
+        ],
+        image: 'prato-buffet' as ImageId,
+      },
+      {
+        id: 'sobremesa',
+        name: 'Sobremesas',
+        tag: 'Doces',
+        description: 'Queijada e outras sobremesas para fechar o almoço.',
+        ingredients: ['Queijo', 'Leite condensado', 'Ovos', 'Coco'],
+        details: [
+          { label: 'Destaque', value: 'Queijada' },
+          { label: 'Serviço', value: 'No buffet' },
+          { label: 'Porção', value: 'Individual' },
+        ],
+        image: 'prato-sobremesa' as ImageId,
+      },
+    ] as DishItem[],
+  },
+
+  /** Faixa de tipografia cinética (decorativa, sem leitura obrigatória). */
+  statement: {
+    top: 'Churrasco · Buffet · ',
+    middle: 'Todos os dias · 11h às 15h · ',
+    bottom: 'Mogi Guaçu · SP · ',
+  },
+
   gallery: {
     eyebrow: 'Galeria',
     titleLines: ['Imagens', 'ilustrativas.'],
@@ -224,6 +339,34 @@ export const site = {
     titleLines: ['Almoço todos os dias,', 'das 11h às 15h.'],
     image: 'cta' as ImageId,
     imageCaption: 'Imagem ilustrativa',
+  },
+
+  /**
+   * Reserva: ainda não há canal oficial. A interface simula uma conversa
+   * de WhatsApp, avisa que está em desenvolvimento e some — nenhum dado
+   * é enviado. Quando houver um número oficial, basta trocar o destino.
+   */
+  booking: {
+    buttonLabel: 'Simular reserva',
+    note: 'Reservas pelo WhatsApp em desenvolvimento.',
+    noteAction: 'Ver a simulação',
+    sim: {
+      disclaimer: 'Simulação ilustrativa — nenhum dado é enviado',
+      status: 'online',
+      greeting: 'Olá! Vamos simular uma reserva. Quantas pessoas?',
+      people: ['2 pessoas', '3 ou 4', '5 ou 6', '7 ou mais'],
+      dayQuestion: 'Para quando?',
+      days: ['Hoje', 'Amanhã', 'Sexta', 'Sábado'],
+      timeQuestion: 'Qual horário?',
+      times: ['11h30', '12h30', '13h30', '14h30'],
+      nameQuestion: 'Como podemos chamar você?',
+      namePlaceholder: 'Seu nome',
+      sendLabel: 'Enviar',
+      typing: 'digitando…',
+      reply: 'As reservas pelo WhatsApp ainda estão em desenvolvimento. Em breve será possível reservar por aqui.',
+      fallback: `Enquanto isso, fale pelo telefone ${contact.phone}.`,
+      closeLabel: 'Fechar simulação',
+    },
   },
 
   footer: {

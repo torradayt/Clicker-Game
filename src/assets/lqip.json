@@ -93,5 +93,35 @@
     "src": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQBACdASocABMAPs1SoUynpKMiN/qoAPAZiUAYG4Q3a1H7nVkRRMulnroE42IaSAD+6/wgcvsoCZlpxBqetuyYcZvJh6Y/RQDXG8ABQZVH+bZs7bHgO6ZgLeSXmP7ZWpGi+G0iUAl4xwAA",
     "width": 3000,
     "height": 2000
+  },
+  "prato-picanha": {
+    "src": "data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAABwBwCdASocACoAPt1Yp0yopSOiMBqqqRAbiUAW33rBA7/Y8/0WwdvJ8bVNhDNNfDVNRzttCrpKpx9eIf0xPK+DUOPcAAD+6TZh/rM2TxKl7wMZADyvS+sNuHpUWnBPQrJwsrgB51wu6uYMdF7vxGfB+VyLTNB/7JVMumpasZoMPjhDWPu0NOTUwyyeBtmjyrhGh27xt4j1k9vDF7SsPNnZZ+WEreMiGOwLNQGvd2tGVayGY7OI3awKAVFyGb3wqT/1YpQlhiyzN4SEwfWDvFKv1IBRvGYosFMT0PiVlj5jnAAA",
+    "width": 3000,
+    "height": 4500
+  },
+  "prato-costela": {
+    "src": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwBACdASocABUAPt1aqE6opKOiMBgIARAbiUAQReCL78UNjsVal7bhOQ9x+qwEQQAA/vWXGS0vU1ZyfdQZgvhh+kzkPwsWHiMeksBCsovZzpx7K1pRWzW3UoB82eaHi/6rc7wpYdv+AA==",
+    "width": 3000,
+    "height": 2260
+  },
+  "prato-espetinho": {
+    "src": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBQCdASocABUAPt1kq08opaQiKAqpEBuJQBOgAe1lBIcf6gfQmHz0lZGxUuFesIZAAP5Khgnb1omGMw/BCZuYtOvEyn20xFEUw/GYw8cEYiiGzrEs4dmbhew00Tpw93bV8+g23uLt+KAGS3WcWhd6vxS0cJ0kS8lnQaIXjKTsVVd0gAA=",
+    "width": 3000,
+    "height": 2250
+  },
+  "prato-peixe": {
+    "src": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBQCdASocABMAPt1cp0yopSOiMAgBEBuJZQC7AB6AMRA1Zi7+NoZFhcfOcXh0aUXv3QAA/q8eDjLUjCt+P2xW0UPsx9kpsalJ/3VlUKpMVEzdC1mG54M4DKvTzE7shU4GiOnTDvOXCL3E4L0m2at+I/5/qsh9foCApaakJT+qSAAA",
+    "width": 3000,
+    "height": 2000
+  },
+  "prato-buffet": {
+    "src": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBQCdASocABMAPt1iqU+opSOiKAqpEBuJZgCdMoABgrQqxFOtOVljW56RCk+OSg36HAAA/vOVAmpkCXo7AmyYlVoEZo69a0iKGSpO+tudvsP1tf6fmXp3ECreQAWZLkNFUkNftr8vvqXujSmPzou0DgMJmmWvyu68AyhLoX5LdMC04JHR3aqmlrgi5hjJTRFjIdBFOPaoPALQI9nAAA==",
+    "width": 3000,
+    "height": 2000
+  },
+  "prato-sobremesa": {
+    "src": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwBACdASocABMAPt1iq08opaQiKAqpEBuJZQAAI6un/svTxIFttbL27wH5Jd9IX0AA/qnStL9oo0sMMAOyho0Npnh6n4enqhYWTsy3lRzxf+U/NwwJt9OfTZYGGXHkzo6tSRn6IDhA/m+8z1KQAA==",
+    "width": 3000,
+    "height": 2000
   }
 }

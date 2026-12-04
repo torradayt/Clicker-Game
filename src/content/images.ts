@@ -29,6 +29,12 @@ export type ImageId =
   | 'gal-salao'
   | 'gal-fogo'
   | 'gal-restaurante'
+  | 'prato-picanha'
+  | 'prato-costela'
+  | 'prato-espetinho'
+  | 'prato-peixe'
+  | 'prato-buffet'
+  | 'prato-sobremesa'
 
 export interface Photo {
   id: ImageId

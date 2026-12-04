@@ -1,4 +1,5 @@
 import { site } from '../../content/site'
+import { Parallax } from '../ui/Parallax'
 import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
 import { SmartImage } from '../ui/SmartImage'
@@ -18,7 +19,8 @@ export function Services() {
         <div className="mt-12 grid gap-6 md:grid-cols-3 lg:mt-16">
           {site.services.items.map((item, index) => (
             <Reveal key={item.id} delay={index * 0.1} y={48} early>
-              <TiltCard className="group h-full overflow-hidden rounded-[2rem] border border-line bg-coal-soft">
+              <Parallax speed={0.25 + index * 0.35}>
+                <TiltCard className="group h-full overflow-hidden rounded-[2rem] border border-line bg-coal-soft">
                 <div className="relative aspect-[4/5] overflow-hidden">
                   <div className="h-full w-full transition-transform duration-1000 ease-expo group-hover:scale-105">
                     <SmartImage id={item.image} sizes="(min-width: 768px) 33vw, 100vw" />
@@ -32,7 +34,8 @@ export function Services() {
                     <p className="mt-2 text-sm leading-relaxed text-sand/85">{item.description}</p>
                   </div>
                 </div>
-              </TiltCard>
+                </TiltCard>
+              </Parallax>
             </Reveal>
           ))}
         </div>

@@ -218,6 +218,14 @@
   pointer-events: auto;
 }
 
+/* Com "reduzir movimento", a expansão dos cartões de pratos é instantânea. */
+@media (prefers-reduced-motion: reduce) {
+  #pratos li,
+  #pratos li * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Com o cursor personalizado ativo, o cursor nativo fica oculto. */
 html.has-custom-cursor,
 html.has-custom-cursor * {

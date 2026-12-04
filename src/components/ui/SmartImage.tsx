@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { photos, type ImageId, type Photo } from '../../content/images'
 import { cn } from '../../lib/utils'
-import { EASE, MASK_FROM, MASK_TO } from '../../lib/motion'
+import { EASE, MASKS, SWEEPS, type MaskDirection } from '../../lib/motion'
 
 const BASE = `${import.meta.env.BASE_URL}images/`
 
@@ -90,12 +90,14 @@ export function SmartImage({
 }
 
 interface RevealImageProps extends SmartImageProps {
-  direction?: keyof typeof MASK_FROM
+  direction?: MaskDirection
   delay?: number
   /** Intensidade do parallax vertical (em % da altura). 0 desativa. */
   parallax?: number
   /** Zoom suave e contínuo enquanto a imagem está visível. */
   drift?: boolean
+  /** Linha dourada que acompanha a borda da máscara durante a revelação. */
+  sweep?: boolean
 }
 
 /**
@@ -116,6 +118,7 @@ export function RevealImage({
   delay = 0,
   parallax = 0,
   drift = false,
+  sweep = true,
 }: RevealImageProps) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
@@ -126,13 +129,15 @@ export function RevealImage({
   // A escala extra cria folga para o deslocamento sem expor as bordas.
   const overscan = active ? 1 + parallax / 40 : 1
   const revealed = inView || reduce === true
+  const mask = MASKS[direction]
+  const line = SWEEPS[direction]
 
   return (
     <div ref={ref} className={cn('relative overflow-hidden', className)}>
       <motion.div
         className="h-full w-full"
-        initial={reduce ? false : { clipPath: MASK_FROM[direction] }}
-        animate={{ clipPath: revealed ? MASK_TO : MASK_FROM[direction] }}
+        initial={reduce ? false : { clipPath: mask.from }}
+        animate={{ clipPath: revealed ? mask.to : mask.from }}
         transition={{ duration: 1.35, ease: EASE.quart, delay }}
       >
         <motion.div
@@ -149,6 +154,17 @@ export function RevealImage({
           </motion.div>
         </motion.div>
       </motion.div>
+
+      {/* Linha dourada que viaja junto com a borda da máscara. */}
+      {!reduce && sweep && line && (
+        <motion.span
+          aria-hidden="true"
+          className={cn('pointer-events-none absolute bg-gold', line.axis === 'top' ? 'inset-x-0 top-0 h-px' : 'inset-y-0 left-0 w-px')}
+          initial={{ [line.axis]: line.from, opacity: 0 }}
+          animate={{ [line.axis]: revealed ? line.to : line.from, opacity: revealed ? [0, 1, 1, 0] : 0 }}
+          transition={{ duration: 1.35, ease: EASE.quart, delay, opacity: { duration: 1.35, delay, times: [0, 0.06, 0.9, 1] } }}
+        />
+      )}
     </div>
   )
 }

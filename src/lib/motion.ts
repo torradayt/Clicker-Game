@@ -73,12 +73,24 @@ export const stagger = (staggerChildren = 0.08, delayChildren = 0): Variants => 
   visible: { transition: { staggerChildren, delayChildren } },
 })
 
-/** Máscara de revelação por direção (clip-path). */
-export const MASK_FROM = {
-  up: 'inset(100% 0% 0% 0%)',
-  down: 'inset(0% 0% 100% 0%)',
-  left: 'inset(0% 100% 0% 0%)',
-  right: 'inset(0% 0% 0% 100%)',
+/** Máscaras de revelação por direção (clip-path): estado inicial e final. */
+export const MASKS = {
+  up: { from: 'inset(100% 0% 0% 0%)', to: 'inset(0% 0% 0% 0%)' },
+  down: { from: 'inset(0% 0% 100% 0%)', to: 'inset(0% 0% 0% 0%)' },
+  left: { from: 'inset(0% 100% 0% 0%)', to: 'inset(0% 0% 0% 0%)' },
+  right: { from: 'inset(0% 0% 0% 100%)', to: 'inset(0% 0% 0% 0%)' },
+  /** Diagonal: abre do canto superior esquerdo para o inferior direito. */
+  diag: { from: 'polygon(0% 0%, 0% 0%, -40% 100%, -40% 100%)', to: 'polygon(0% 0%, 140% 0%, 100% 100%, 0% 100%)' },
+  /** Íris: abre do centro para as bordas. */
+  iris: { from: 'circle(0% at 50% 50%)', to: 'circle(72% at 50% 50%)' },
 } as const
 
-export const MASK_TO = 'inset(0% 0% 0% 0%)'
+export type MaskDirection = keyof typeof MASKS
+
+/** Linha que acompanha a borda da máscara (apenas nas máscaras retas). */
+export const SWEEPS: Partial<Record<MaskDirection, { axis: 'top' | 'left'; from: string; to: string }>> = {
+  up: { axis: 'top', from: '100%', to: '0%' },
+  down: { axis: 'top', from: '0%', to: '100%' },
+  left: { axis: 'left', from: '100%', to: '0%' },
+  right: { axis: 'left', from: '0%', to: '100%' },
+}

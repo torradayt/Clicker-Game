@@ -5,6 +5,7 @@ import { useActiveSection, useToggleSfx } from './lib/hooks'
 import { playSfx, unlockSound } from './lib/sound'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth'
 import { BackToTop } from './components/layout/BackToTop'
+import { Booking } from './components/layout/Booking'
 import { CreditsModal } from './components/layout/CreditsModal'
 import { Footer } from './components/layout/Footer'
 import { MobileActions } from './components/layout/MobileActions'
@@ -12,12 +13,14 @@ import { Navbar } from './components/layout/Navbar'
 import { Preloader } from './components/layout/Preloader'
 import { About } from './components/sections/About'
 import { CallToAction } from './components/sections/CallToAction'
+import { Dishes } from './components/sections/Dishes'
 import { Gallery } from './components/sections/Gallery'
 import { Hero } from './components/sections/Hero'
 import { Lightbox } from './components/sections/Lightbox'
 import { Location } from './components/sections/Location'
 import { Marquee } from './components/sections/Marquee'
 import { Services } from './components/sections/Services'
+import { Statement } from './components/sections/Statement'
 import { Cursor } from './components/ui/Cursor'
 
 const galleryLength = site.gallery.items.length
@@ -34,6 +37,7 @@ export default function App() {
   const [revealed, setRevealed] = useState(false)
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [creditsOpen, setCreditsOpen] = useState(false)
+  const [bookingOpen, setBookingOpen] = useState(false)
   const [actionsVisible, setActionsVisible] = useState(false)
   const active = useActiveSection(sectionIds)
   const previousSection = useRef(active)
@@ -123,6 +127,7 @@ export default function App() {
 
   useToggleSfx(lightbox !== null, 'open', 'close')
   useToggleSfx(creditsOpen, 'open', 'close')
+  useToggleSfx(bookingOpen, 'open', 'close')
 
   const navigateLightbox = useCallback((direction: 1 | -1) => {
     playSfx(direction === 1 ? 'next' : 'prev')
@@ -131,6 +136,8 @@ export default function App() {
 
   const closeLightbox = useCallback(() => setLightbox(null), [])
   const closeCredits = useCallback(() => setCreditsOpen(false), [])
+  const openBooking = useCallback(() => setBookingOpen(true), [])
+  const closeBooking = useCallback(() => setBookingOpen(false), [])
   const reveal = useCallback(() => setRevealed(true), [])
   const heroLoaded = useCallback(() => setHeroReady(true), [])
 
@@ -148,16 +155,18 @@ export default function App() {
       <div aria-hidden="true" className="grain-overlay" />
       <Cursor />
 
-      <Navbar ready={revealed} active={active} />
+      <Navbar ready={revealed} active={active} onReserve={openBooking} />
 
       <main id="conteudo">
         <Hero ready={revealed} onReady={heroLoaded} />
         <About />
         <Marquee />
         <Services />
+        <Dishes />
+        <Statement />
         <Gallery onOpen={setLightbox} />
         <Location />
-        <CallToAction />
+        <CallToAction onReserve={openBooking} />
       </main>
 
       <Footer onOpenCredits={() => setCreditsOpen(true)} />
@@ -166,6 +175,7 @@ export default function App() {
 
       <Lightbox index={lightbox} onClose={closeLightbox} onNavigate={navigateLightbox} />
       <CreditsModal open={creditsOpen} onClose={closeCredits} />
+      <Booking open={bookingOpen} onClose={closeBooking} />
     </MotionConfig>
   )
 }

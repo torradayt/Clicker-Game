@@ -7,7 +7,7 @@
  * salva em localStorage.
  */
 
-export type SfxName = 'hover' | 'click' | 'open' | 'close' | 'next' | 'prev' | 'success' | 'section'
+export type SfxName = 'hover' | 'click' | 'open' | 'close' | 'next' | 'prev' | 'success' | 'section' | 'erase'
 
 /** Volume geral (0–1). Os sons individuais já têm ganho baixo. */
 const VOLUME = 0.5
@@ -23,6 +23,7 @@ const GAPS: Record<SfxName, number> = {
   prev: 90,
   success: 200,
   section: 380,
+  erase: 1500,
 }
 
 let ctx: AudioContext | null = null
@@ -222,6 +223,20 @@ export function renderSfx(context: BaseAudioContext, dest: AudioNode, name: SfxN
     case 'section':
       // Grave discreto ao mudar de seção.
       tone(context, dest, { freq: 196, to: 146.83, duration: 0.24, gain: 0.24 })
+      break
+    case 'erase':
+      // Quatro passadas de borracha: ruído abafado, alternando o sentido.
+      for (let i = 0; i < 4; i += 1) {
+        const forward = i % 2 === 0
+        noise(context, dest, {
+          from: forward ? 600 : 1300,
+          to: forward ? 1300 : 600,
+          duration: 0.5,
+          gain: 0.36,
+          q: 0.8,
+          delay: i * 0.7,
+        })
+      }
       break
   }
 }

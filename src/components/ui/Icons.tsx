@@ -147,6 +147,26 @@ export function Check(props: IconProps) {
   )
 }
 
+/** Duplo visto (mensagem entregue). */
+export function CheckCheck(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2.5 12.5l4 4L15 7.5" />
+      <path d="M9.5 12.5l4 4L21.5 7.5" />
+    </svg>
+  )
+}
+
+/** Avião de papel (enviar). */
+export function Send(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M21 3L10.5 13.5" />
+      <path d="M21 3l-6.5 18-4-7.5L3 9.5 21 3Z" />
+    </svg>
+  )
+}
+
 /** Alto-falante com ondas (som ativado). */
 export function SoundOn(props: IconProps) {
   return (

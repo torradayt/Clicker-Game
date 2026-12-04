@@ -35,6 +35,8 @@ export function Hero({ ready, onReady }: HeroProps) {
   const imageScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '8%'])
   const imageScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.22])
   const contentScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '28%'])
+  // Terceira velocidade: as brasas ficam entre a fotografia e o texto.
+  const embersScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '46%'])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
   const radius = useTransform(scrollYProgress, [0, 0.85], ['0px', '48px'])
 
@@ -97,7 +99,9 @@ export function Hero({ ready, onReady }: HeroProps) {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-coal/70 to-transparent" />
       </motion.div>
 
-      <EmberCanvas className="z-[1]" />
+      <motion.div className="absolute inset-0 z-[1] will-change-transform" style={reduce ? undefined : { y: embersScrollY }}>
+        <EmberCanvas />
+      </motion.div>
 
       <motion.div
         className="container-x relative z-10"

@@ -133,7 +133,7 @@ const FOCUSABLE =
  * Mantém o foco do teclado dentro de um diálogo (modal, menu, lightbox)
  * e devolve o foco ao elemento anterior quando ele fecha.
  */
-export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean): void {
+export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean, focusContainer = false): void {
   useEffect(() => {
     if (!active) return
     const root = ref.current
@@ -142,7 +142,10 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const items = () => Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null)
 
-    items()[0]?.focus({ preventScroll: true })
+    // `focusContainer`: o foco inicial vai para o próprio diálogo (que precisa
+    // de `tabIndex={-1}`), sem destacar visualmente o primeiro controle.
+    if (focusContainer) root.focus({ preventScroll: true })
+    else items()[0]?.focus({ preventScroll: true })
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return
@@ -164,5 +167,5 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
       document.removeEventListener('keydown', onKeyDown)
       previous?.focus({ preventScroll: true })
     }
-  }, [ref, active])
+  }, [ref, active, focusContainer])
 }
