@@ -10,7 +10,7 @@ import Lenis from 'lenis'
 
 let lenis: Lenis | null = null
 let frame = 0
-/** Bloqueio da entrada do usuário (menu mobile, preloader, modais). */
+/** Bloqueio da entrada do usuário (preloader, modais). */
 let locked = false
 
 export const prefersReducedMotion = (): boolean =>
