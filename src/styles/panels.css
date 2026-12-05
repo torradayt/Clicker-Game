@@ -145,9 +145,15 @@
 }
 .field-hint { font-size: 10px; color: var(--muted); line-height: 1.4; }
 
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+/* Grid items default to min-width:auto, which lets a colour input's intrinsic
+   width push the second column off-panel. Both the item and its row must be
+   allowed to shrink below content size. */
+.grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+.color-row { min-width: 0; }
+.hex-input { width: 100%; }
 
 /* slider */
 .slider {

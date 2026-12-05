@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play, Pause, SkipBack, RotateCcw, Settings2, X, ChevronLeft, ChevronRight,
-  Gauge, Film, Sparkles, Hand,
+  Film, Sparkles, Hand, Gauge,
 } from 'lucide-react';
 import { useBoard } from '../store/boardStore';
 import { buildPlan, sampleFrame, type SequencePlan } from '../lib/camera';
@@ -26,6 +26,24 @@ export function PreviewStage() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState<SequencePlan | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [filmMode, setFilmMode] = useState(false);
+
+  // Letterbox the film on phones and small tablets only, where the stage is
+  // far from 16:9. Desktop keeps its original full-bleed studio view.
+  useEffect(() => {
+    const check = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      const compact = w <= 820 || (window.matchMedia('(pointer: coarse)').matches && w / h < 16 / 9 * 0.92);
+      setFilmMode(compact);
+    };
+    check();
+    window.addEventListener('resize', check);
+    window.addEventListener('orientationchange', check);
+    return () => {
+      window.removeEventListener('resize', check);
+      window.removeEventListener('orientationchange', check);
+    };
+  }, []);
   const [hudFaded, setHudFaded] = useState(false);
   const [frameInfo, setFrameInfo] = useState({ t: 0, activeId: null as string | null, step: 0, phase: 'idle' as string });
   const timeRef = useRef(0);
@@ -37,12 +55,19 @@ export function PreviewStage() {
 
   /* ---------------- plan ---------------- */
 
+  /** The film frame is the canvas' own box: on phones it is a 16:9 letterbox
+      inside a tall stage, so measuring the stage would mis-frame every shot. */
+  const measure = useCallback(() => {
+    const c = canvasRef.current;
+    return { width: c?.clientWidth || 0, height: c?.clientHeight || 0 };
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     const rebuild = async () => {
       const wrap = wrapRef.current;
       if (!wrap) return;
-      const w = wrap.clientWidth, h = wrap.clientHeight;
+      const { width: w, height: h } = measure();
       await preloadSceneImages(project);
       await prepareAllStickers(project.elements);
       if (document.fonts?.ready) await document.fonts.ready;
@@ -57,9 +82,9 @@ export function PreviewStage() {
   useEffect(() => {
     if (!plan) return;
     const onResize = () => {
-      const wrap = wrapRef.current;
-      if (!wrap) return;
-      setPlan(buildPlan(useBoard.getState().project, { width: wrap.clientWidth, height: wrap.clientHeight }));
+      const { width, height } = measure();
+      if (!width || !height) return;
+      setPlan(buildPlan(useBoard.getState().project, { width, height }));
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -69,11 +94,10 @@ export function PreviewStage() {
 
   const drawFrame = useCallback((time: number) => {
     const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
     const p = plan;
-    if (!canvas || !wrap || !p) return;
+    if (!canvas || !p) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const { width: w, height: h } = measure();
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -207,10 +231,15 @@ export function PreviewStage() {
   }
 
   return (
-    <div className="preview-stage" ref={wrapRef} onPointerMove={pokeHud} onClick={pokeHud}>
-      <canvas ref={canvasRef} className="preview-canvas" />
-      <div className="preview-vignette" style={{ opacity: preview.vignette > 0.4 ? 0.7 : 0.4 }} />
-      <div className="preview-frame-lines" />
+    <div className={`preview-stage ${filmMode ? 'film-mode' : ''}`} ref={wrapRef} onPointerMove={pokeHud} onClick={pokeHud}>
+      {/* The film box is the exact 16:9 frame that gets encoded. On desktop it
+          fills the stage (stage and film share an aspect); on phones it is a
+          centred letterboxed frame so the preview matches the export. */}
+      <div className="film-box">
+        <canvas ref={canvasRef} className="preview-canvas" />
+        <div className="preview-vignette" style={{ opacity: preview.vignette > 0.4 ? 0.7 : 0.4 }} />
+        <div className="preview-frame-lines" />
+      </div>
 
       {!ready && (
         <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#f1e8d6', gap: 10 }}>
@@ -288,11 +317,6 @@ export function PreviewStage() {
         </div>
       </div>
 
-      <div className="preview-side-toggle" style={{ display: settingsOpen ? 'none' : undefined }}>
-        <button className="icon-btn" style={{ background: 'rgba(26,22,17,0.7)', color: '#f1e8d6', border: '1px solid rgba(255,248,232,0.14)', backdropFilter: 'blur(12px)' }} onClick={() => setSettingsOpen(true)} title="Shot settings">
-          <Gauge size={16} />
-        </button>
-      </div>
       <div className={`preview-settings-drawer ${settingsOpen ? '' : 'closed'}`}>
         <div className="insp-head">
           <div className="insp-ico"><Gauge size={15} /></div>

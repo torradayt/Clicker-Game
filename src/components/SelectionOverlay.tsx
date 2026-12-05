@@ -19,6 +19,14 @@ interface Props {
 export function SelectionOverlay({ selectedElementIds, onStartResize, onStartRotate }: Props) {
   const project = useBoard((s) => s.project);
   const view = useBoard((s) => s.view);
+  // Fingers need much bigger grabbable handles than a mouse does. Handles are
+  // sized in world units (so they stay constant on screen), which means the
+  // floor must be expressed per input type — at 20% zoom a 9px handle is a
+  // 45-unit world square and still vanishes into an 8px tap target.
+  const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+  const handlePx = coarse ? 18 : 9;
+  const rotatePx = coarse ? 20 : 12;
+  const rotateGapPx = coarse ? 34 : 26;
   const els = useMemo(
     () => project.elements.filter((e) => selectedElementIds.includes(e.id) && !e.hidden),
     [project.elements, selectedElementIds],
@@ -29,8 +37,13 @@ export function SelectionOverlay({ selectedElementIds, onStartResize, onStartRot
   if (els.length === 1) {
     const el = els[0];
     const w = el.width, h = el.height;
-    const handleSeat = 5 / view.zoom;
-    const hs: { id: string; x: number; y: number; cursor: string }[] = [
+    const handleSeat = (coarse ? 9 : 5) / view.zoom;
+    // On a phone the selection is often a few dozen screen pixels wide. Eight
+    // handles then overlap each other and bury the artwork, so touch devices
+    // get corners only once the element is too small to seat 8 targets.
+    const screenW = w * view.zoom, screenH = h * view.zoom;
+    const cornersOnly = coarse && (screenW < 132 || screenH < 132);
+    const all: { id: string; x: number; y: number; cursor: string }[] = [
       { id: 'nw', x: 0, y: 0, cursor: 'nwse-resize' },
       { id: 'n', x: w / 2, y: 0, cursor: 'ns-resize' },
       { id: 'ne', x: w, y: 0, cursor: 'nesw-resize' },
@@ -40,6 +53,7 @@ export function SelectionOverlay({ selectedElementIds, onStartResize, onStartRot
       { id: 'sw', x: 0, y: h, cursor: 'nesw-resize' },
       { id: 'w', x: 0, y: h / 2, cursor: 'ew-resize' },
     ];
+    const hs = cornersOnly ? all.filter((x) => x.id.length === 2) : all;
     if (el.locked) {
       return (
         <div className="sel-frame" style={{ left: el.x, top: el.y, width: w, height: h, transform: `rotate(${el.rotation}deg)`, transformOrigin: 'center' }}>
@@ -63,7 +77,7 @@ export function SelectionOverlay({ selectedElementIds, onStartResize, onStartRot
         />
         <div
           className="sel-handle rot"
-          style={{ left: '50%', top: -26 / view.zoom, width: 12 / view.zoom, height: 12 / view.zoom, marginLeft: -6 / view.zoom, marginTop: -6 / view.zoom, cursor: 'grab' }}
+          style={{ left: '50%', top: -rotateGapPx / view.zoom, width: rotatePx / view.zoom, height: rotatePx / view.zoom, marginLeft: -rotatePx / 2 / view.zoom, marginTop: -rotatePx / 2 / view.zoom, cursor: 'grab' }}
           onPointerDown={(e) => { e.stopPropagation(); onStartRotate(e); }}
           title="Rotate (Shift snaps 15°)"
         />
@@ -73,7 +87,7 @@ export function SelectionOverlay({ selectedElementIds, onStartResize, onStartRot
             className="sel-handle"
             style={{
               left: hd.x, top: hd.y, cursor: hd.cursor,
-              width: Math.max(8, 9 / view.zoom), height: Math.max(8, 9 / view.zoom),
+              width: handlePx / view.zoom, height: handlePx / view.zoom,
               marginLeft: -handleSeat, marginTop: -handleSeat,
             }}
             onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); onStartResize(hd.id, e); }}

@@ -7,6 +7,8 @@ import { Inspector } from './panels/Inspector';
 import { PreviewStage } from './components/PreviewStage';
 import { LayersPanel, ContextMenu } from './components/Chrome';
 import { ToastHost } from './components/Toasts';
+import { BottomToolDock, InspectorSheet, SelectionBar } from './components/MobileChrome';
+import { useViewport, isTouchLike } from './hooks/useViewport';
 import { CoachMarks } from './components/CoachMarks';
 import { ExportModal } from './components/ExportModal';
 import { OnboardingModal } from './modals/OnboardingModal';
@@ -31,6 +33,8 @@ export default function App() {
 
   const [booted, setBooted] = useState(false);
   const [showCoach, setShowCoach] = useState(false);
+  const vp = useViewport();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const pendingSave = useRef<number | null>(null);
   const firstRunRef = useRef(false);
 
@@ -263,6 +267,21 @@ export default function App() {
   };
 
   const inPreview = canvasMode === 'preview';
+  const selection = useBoard((s) => s.selection);
+  const hasSelection = selection.elementIds.length > 0 || selection.connectionIds.length > 0;
+
+  // Mobile: the properties sheet is opt-in from the selection bar, and it
+  // closes itself the moment nothing is selected any more.
+  useEffect(() => {
+    if (!vp.compact || !hasSelection) setSheetOpen(false);
+  }, [vp.compact, hasSelection]);
+
+  // Touch devices should start from a framed board, not a desktop-scale viewport.
+  useEffect(() => {
+    if (!isTouchLike()) return;
+    const t = window.setTimeout(() => useBoard.getState().frameBoard(), 420);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <div className="app">
@@ -274,10 +293,17 @@ export default function App() {
           onOpenProjects={() => useBoard.getState().setModal('projects')}
           onOpenShortcuts={() => useBoard.getState().setModal('shortcuts')}
         />
-        <Toolbar hidden={inPreview} />
+        <Toolbar hidden={inPreview || vp.compact} />
         <ZoomDock hidden={inPreview} />
-        {!inPreview && <LayersPanel />}
-        <Inspector hidden={inPreview} />
+        {!inPreview && !vp.compact && <LayersPanel />}
+        <Inspector hidden={inPreview || vp.compact} />
+        {vp.compact && !inPreview && <BottomToolDock hidden={sheetOpen} />}
+        {vp.compact && !inPreview && hasSelection && !sheetOpen && (
+          <SelectionBar onEdit={() => setSheetOpen(true)} />
+        )}
+        {vp.compact && !inPreview && hasSelection && (
+          <InspectorSheet hidden={!sheetOpen} onClose={() => setSheetOpen(false)} />
+        )}
         <ToastHost />
         <ContextMenu />
         {showCoach && !modal && <CoachMarks onDone={dismissCoach} />}

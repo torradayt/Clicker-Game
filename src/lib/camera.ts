@@ -122,9 +122,22 @@ export function framingRect(el: BoardElement, preview: PreviewSettings): Rect {
   return { x: c.x - fw / 2, y: c.y - fh / 2, width: fw, height: fh };
 }
 
+/**
+ * The film is 16:9 everywhere (every export resolution is), so on a portrait
+ * phone the shot must be framed inside a centred 16:9 safe area. Fitting the
+ * shot to the full portrait viewport would crop the composition sideways;
+ * fitting it to the safe area keeps the shot identical to the exported frame
+ * and simply shows extra scene above and below (bleed).
+ */
+function shotViewport(viewport: { width: number; height: number }): { width: number; height: number } {
+  if (viewport.width >= viewport.height) return viewport;
+  const w = Math.min(viewport.width, viewport.height * (16 / 9));
+  return { width: w, height: w * (9 / 16) };
+}
+
 function keyFromRect(rect: Rect, viewport: { width: number; height: number }, rotation = 0): CameraKey {
   // cap at 1.35x so even tiny elements read as part of a composition
-  const fit = cameraFit(rect, viewport, 0.08, 1.35);
+  const fit = cameraFit(rect, shotViewport(viewport), 0.08, 1.35);
   const cxWorld = rect.x + rect.width / 2;
   const cyWorld = rect.y + rect.height / 2;
   return { cx: cxWorld, cy: cyWorld, zoom: fit.zoom, rotation };

@@ -54,6 +54,8 @@ interface BoardState {
   setView: (patch: Partial<ViewState>) => void;
   panBy: (dx: number, dy: number) => void;
   zoomTo: (zoom: number, anchor?: Point) => void;
+  /** atomic pinch: zoom by `scale` around a point while also translating by (dx,dy) */
+  pinchTo: (scale: number, dx: number, dy: number, anchor: Point) => void;
   setModal: (m: ModalKind) => void;
   setMode: (m: 'editor' | 'preview') => void;
   setPlaying: (p: boolean) => void;
@@ -181,6 +183,12 @@ export const useBoard = create<BoardState>((set, get) => {
       const wy = (a.y - s.view.y) / s.view.zoom;
       return { view: { ...s.view, zoom: z, x: a.x - wx * z, y: a.y - wy * z } };
     }),
+    pinchTo: (scale, dx, dy, anchor) => set((s) => {
+      const z = clamp(s.view.zoom * scale, 0.05, 6);
+      const wx = (anchor.x - s.view.x) / s.view.zoom;
+      const wy = (anchor.y - s.view.y) / s.view.zoom;
+      return { view: { ...s.view, zoom: z, x: anchor.x - wx * z + dx, y: anchor.y - wy * z + dy } };
+    }),
     setModal: (m) => set({ modal: m, contextMenu: null }),
     setMode: (m) => set((s) => ({ canvasMode: m, previewPlaying: m === 'preview', previewTime: 0, contextMenu: null, selection: m === 'preview' ? { elementIds: [], connectionIds: [] } : s.selection, tool: m === 'preview' ? 'select' : s.tool })),
     setPlaying: (p) => set({ previewPlaying: p }),
@@ -211,10 +219,12 @@ export const useBoard = create<BoardState>((set, get) => {
       if (!bounds) return;
       const vw = typeof window === 'undefined' ? 1440 : window.innerWidth;
       const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
-      const left = 132 + (opts?.insetLeft ?? 0);
-      const right = 356 + (opts?.insetRight ?? 0);
-      const top = 96 + (opts?.insetTop ?? 0);
-      const bottom = 96 + (opts?.insetBottom ?? 0);
+      // compact screens have no side panels: the usable area is nearly the whole stage
+      const compact = vw <= 820 || (vh <= 520 && vw <= vh * 2.3 && vw < 1000);
+      const left = (compact ? 14 : 132) + (opts?.insetLeft ?? 0);
+      const right = (compact ? 14 : 356) + (opts?.insetRight ?? 0);
+      const top = (compact ? 74 : 96) + (opts?.insetTop ?? 0);
+      const bottom = (compact ? 108 : 96) + (opts?.insetBottom ?? 0);
       const w = Math.max(220, vw - left - right);
       const h = Math.max(200, vh - top - bottom);
       const cam = cameraFit(bounds, { width: w, height: h }, 0.08, 1.15);

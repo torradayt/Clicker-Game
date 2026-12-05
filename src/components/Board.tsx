@@ -11,6 +11,7 @@ import { createElement, createTextElement, defaultImageSettings } from '../lib/d
 import { screenToWorld, autoPorts, nearestPort, elementCenter } from '../lib/geom';
 import { useRaf, type RafBus } from '../hooks/useRaf';
 import { CanvasBackground } from './CanvasBackground';
+import { attachTouchGestures } from '../lib/touch';
 
 type Interaction =
   | { kind: 'none' }
@@ -87,6 +88,28 @@ export function Board() {
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [localPoint]);
+
+  /* ---------------- touch: one-finger pan, two-finger pinch ---------------- */
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    return attachTouchGestures({
+      stage: el,
+      onPan: (dx, dy) => useBoard.getState().panBy(dx, dy),
+      onPinchPan: (scale, dx, dy, cx, cy) => {
+        const state = useBoard.getState();
+        if (state.modal) return;
+        state.pinchTo(scale, dx, dy, { x: cx, y: cy });
+      },
+      onGestureStart: () => {
+        // a second finger landed: abort the drag/marquee the first one began
+        interRef.current = { kind: 'none' };
+        setInteraction({ kind: 'none' });
+        (document.activeElement as HTMLElement | null)?.blur?.();
+      },
+    });
+  }, []);
 
   /* ---------------- global pointer move/up ---------------- */
 
@@ -269,6 +292,12 @@ export function Board() {
       return;
     }
     if (e.button !== 0) return;
+    // On touch, a finger dragged on empty canvas pans the board — marquee
+    // selection is a mouse idiom and competes with natural scrolling.
+    if (e.pointerType === 'touch' && (tool === 'select' || tool === 'eraser') && !(e.target as HTMLElement).closest('.el')) {
+      startPan(e);
+      return;
+    }
     const target = e.target as HTMLElement;
     if (target.closest('.el') || target.closest('.conn-hit') || target.closest('.sel-handle') || target.closest('.port')) return;
     const state = useBoard.getState();
@@ -311,12 +340,41 @@ export function Board() {
     requestAnimationFrame(() => setEditingTextId(el.id));
   };
 
+  /* When editing starts on a phone, pull the text into the top half of the
+     viewport so the on-screen keyboard cannot cover it. Runs after mount. */
+  useEffect(() => {
+    if (!editingTextId) return;
+    const compact = window.innerWidth <= 820 || window.matchMedia('(pointer: coarse)').matches;
+    if (!compact) return;
+    const el = useBoard.getState().project.elements.find((x) => x.id === editingTextId);
+    if (!el) return;
+    const fontPx = el.type === 'text' ? el.text?.fontSize ?? 34 : 34;
+    const t = window.setTimeout(() => {
+      revealWorldPoint(el.x + Math.min(el.width / 2, 160), el.y + Math.min(el.height / 2, 60), 0.42, fontPx);
+    }, 90);
+    return () => window.clearTimeout(t);
+  }, [editingTextId]);
+
   /* ---------------- element pointer down ---------------- */
 
   const onElementPointerDown = (e: React.PointerEvent, el: BoardElement) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     const state = useBoard.getState();
+    if (e.pointerType === 'touch') {
+      touchTap(el);
+      clearLongPress();
+      longPressRef.current = {
+        timer: window.setTimeout(() => {
+          longPressRef.current = null;
+          const s2 = useBoard.getState();
+          if (!s2.selection.elementIds.includes(el.id)) s2.select([el.id]);
+          s2.setContextMenu({ x: e.clientX, y: e.clientY, kind: 'element' });
+        }, 520),
+        x: e.clientX,
+        y: e.clientY,
+      };
+    }
     if (state.spacePan || tool === 'hand') { startPan(e); return; }
 
     if (state.tool === 'connect') {
@@ -366,6 +424,63 @@ export function Board() {
   const onPortPointerDown = (e: React.PointerEvent, el: BoardElement, port: PortId) => {
     if (e.button !== 0) return;
     beginConnect(el.id, port, e);
+  };
+
+  /* ---------------- touch: long-press for the context menu ---------------- */
+
+  const longPressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const clearLongPress = () => {
+    if (longPressRef.current) {
+      window.clearTimeout(longPressRef.current.timer);
+      longPressRef.current = null;
+    }
+  };
+  useEffect(() => {
+    const cancel = () => clearLongPress();
+    window.addEventListener('pointerup', cancel);
+    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('pointermove', (e) => {
+      const lp = longPressRef.current;
+      if (!lp) return;
+      // a drag means the finger is moving the board, not summoning a menu
+      if (Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12) clearLongPress();
+    });
+    return () => {
+      window.removeEventListener('pointerup', cancel);
+      window.removeEventListener('pointercancel', cancel);
+    };
+  }, []);
+
+  /* ---------------- touch: double-tap to edit text ---------------- */
+
+  const lastTapRef = useRef<{ id: string; at: number } | null>(null);
+  const touchTap = (el: BoardElement) => {
+    // only text needs an explicit edit gesture; everything else is direct
+    if (el.type !== 'text' || useBoard.getState().tool !== 'select') return;
+    const now = performance.now();
+    const prev = lastTapRef.current;
+    if (prev && prev.id === el.id && now - prev.at < 340) {
+      lastTapRef.current = null;
+      useBoard.getState().select([el.id]);
+      setEditingTextId(el.id);
+      return;
+    }
+    lastTapRef.current = { id: el.id, at: now };
+  };
+
+  /** Bring a world point into the comfortable top half of the viewport, with
+      an optional minimum zoom. Used when a phone keyboard covers the board.
+      `readableFont` raises the zoom until the text is legible on screen —
+      the world transform would otherwise shrink a 34px font to ~6px. */
+  const revealWorldPoint = (wx: number, wy: number, minZoom = 0.42, readableFont?: number) => {
+    const state = useBoard.getState();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const forReading = readableFont ? 17 / Math.max(8, readableFont) : 0;
+    const zoom = Math.min(1.1, Math.max(state.view.zoom, minZoom, forReading));
+    // aim for the point to sit at 32% of the (shrunk) viewport height
+    const targetX = vw / 2;
+    const targetY = Math.round(vh * 0.32);
+    state.setView({ zoom, x: targetX - wx * zoom, y: targetY - wy * zoom });
   };
 
   const onElementDoubleClick = (e: React.PointerEvent | React.MouseEvent, el: BoardElement) => {

@@ -99,6 +99,10 @@ button:disabled { cursor: not-allowed; }
 .app {
   position: fixed;
   inset: 0;
+  /* dvh tracks the visible viewport as mobile browser chrome collapses;
+     100vh is the reason sheets used to slide under the toolbar */
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
