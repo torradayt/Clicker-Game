@@ -1,0 +1,7 @@
+# Robots.txt — Aparecido Mídia
+# ATENÇÃO: substituir pelo domínio oficial confirmado antes da publicação.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://aparecidomidia.com.br/sitemap.xml
