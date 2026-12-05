@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { maps, phoneUrl, site } from '../../content/site'
 import { EASE } from '../../lib/motion'
+import { useActionsVisible } from '../../lib/visibility'
 import { Button } from '../ui/Button'
 import { Phone } from '../ui/Icons'
 
@@ -9,7 +10,8 @@ import { Phone } from '../ui/Icons'
  * restaurante: ligar e traçar a rota. Aparece depois do hero e some quando
  * o rodapé entra na tela (lá as mesmas ações já estão disponíveis).
  */
-export function MobileActions({ visible }: { visible: boolean }) {
+export function MobileActions() {
+  const visible = useActionsVisible()
   return (
     <AnimatePresence>
       {visible && (

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion, useTransform } from 'framer-motion'
 import { photos, type ImageId, type Photo } from '../../content/images'
 import { useScrollProgress } from '../../lib/scroll'
@@ -132,6 +132,20 @@ export function RevealImage({
   const revealed = inView || reduce === true
   const mask = MASKS[direction]
   const line = SWEEPS[direction]
+  // Percurso da linha dourada, em pixels. Medido uma vez (e refeito só quando
+  // o tamanho muda) para que a linha se mova por transformação composta.
+  const [travel, setTravel] = useState(0)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const measure = (): void => setTravel(line?.axis === 'top' ? element.clientHeight : element.clientWidth)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [line])
 
   return (
     <div ref={ref} className={cn('relative overflow-hidden', className)}>
@@ -156,13 +170,23 @@ export function RevealImage({
         </motion.div>
       </motion.div>
 
-      {/* Linha dourada que viaja junto com a borda da máscara. */}
+      {/*
+        Linha dourada que viaja junto com a borda da máscara. O movimento é
+        `transform` em uma camada própria: animar `top`/`left` forçava layout,
+        pintura e rasterização da imagem a cada quadro da revelação.
+      */}
       {!reduce && sweep && line && (
         <motion.span
           aria-hidden="true"
-          className={cn('pointer-events-none absolute bg-gold', line.axis === 'top' ? 'inset-x-0 top-0 h-px' : 'inset-y-0 left-0 w-px')}
-          initial={{ [line.axis]: line.from, opacity: 0 }}
-          animate={{ [line.axis]: revealed ? line.to : line.from, opacity: revealed ? [0, 1, 1, 0] : 0 }}
+          className={cn(
+            'pointer-events-none absolute bg-gold will-change-transform',
+            line.axis === 'top' ? 'inset-x-0 top-0 h-px' : 'inset-y-0 left-0 w-px',
+          )}
+          initial={{ [line.axis === 'top' ? 'y' : 'x']: line.from === '100%' ? travel : 0, opacity: 0 }}
+          animate={{
+            [line.axis === 'top' ? 'y' : 'x']: revealed ? (line.to === '0%' ? 0 : travel) : line.from === '100%' ? travel : 0,
+            opacity: revealed ? [0, 1, 1, 0] : 0,
+          }}
           transition={{ duration: 1.35, ease: EASE.quart, delay, opacity: { duration: 1.35, delay, times: [0, 0.06, 0.9, 1] } }}
         />
       )}

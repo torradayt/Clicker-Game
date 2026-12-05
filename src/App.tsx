@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { sectionIds, site } from './content/site'
-import { useActiveSection } from './lib/hooks'
+import { site } from './content/site'
 import { documentTop, subscribe } from './lib/scroll'
+import { setActionsVisible } from './lib/visibility'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth'
 import { BackToTop } from './components/layout/BackToTop'
 import { Booking } from './components/layout/Booking'
@@ -31,8 +31,6 @@ export default function App() {
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [creditsOpen, setCreditsOpen] = useState(false)
   const [bookingOpen, setBookingOpen] = useState(false)
-  const [actionsVisible, setActionsVisible] = useState(false)
-  const active = useActiveSection(sectionIds)
 
   useEffect(() => {
     startSmoothScroll()
@@ -40,6 +38,8 @@ export default function App() {
   }, [])
 
   // Barra de ações do mobile: depois do hero, antes de o rodapé entrar na tela.
+  // O valor fica em um store externo (`lib/visibility`) para que a mudança não
+  // re-renderize a página inteira durante a rolagem.
   useEffect(() => {
     let raf = 0
     let footerTop = Number.POSITIVE_INFINITY
@@ -47,8 +47,7 @@ export default function App() {
     const update = () => {
       raf = 0
       const pastHero = window.scrollY > window.innerHeight * 0.6
-      const next = pastHero && footerTop > window.scrollY + window.innerHeight
-      setActionsVisible((current) => (current === next ? current : next))
+      setActionsVisible(pastHero && footerTop > window.scrollY + window.innerHeight)
     }
 
     // A posição do rodapé é medida uma única vez: rolar não força layout.
@@ -91,7 +90,7 @@ export default function App() {
       <div aria-hidden="true" className="grain-overlay" />
       <Cursor />
 
-      <Navbar ready={revealed} active={active} />
+      <Navbar ready={revealed} />
 
       <main id="conteudo">
         <Hero ready={revealed} onReady={heroLoaded} />
@@ -106,8 +105,8 @@ export default function App() {
       </main>
 
       <Footer onOpenCredits={() => setCreditsOpen(true)} />
-      <MobileActions visible={actionsVisible} />
-      <BackToTop raised={actionsVisible} />
+      <MobileActions />
+      <BackToTop />
 
       <Lightbox index={lightbox} onClose={closeLightbox} onNavigate={navigateLightbox} />
       <CreditsModal open={creditsOpen} onClose={closeCredits} />

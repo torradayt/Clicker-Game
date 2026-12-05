@@ -39,7 +39,6 @@ export function Hero({ ready, onReady }: HeroProps) {
   // Terceira velocidade: as brasas ficam entre a fotografia e o texto.
   const embersScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '46%'])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
-  const radius = useTransform(scrollYProgress, [0, 0.85], ['0px', '48px'])
 
   // Paralaxe do ponteiro: a fotografia e o texto se deslocam em sentidos opostos.
   const px = useMotionValue(0)
@@ -76,10 +75,14 @@ export function Hero({ ready, onReady }: HeroProps) {
       className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-coal pb-10 pt-28 sm:pb-14 lg:pb-16"
     >
       {/* Fotografia principal: zoom de entrada, paralaxe do cursor e da rolagem */}
-      <motion.div
-        className="absolute inset-0 -z-10 overflow-hidden"
-        style={reduce ? undefined : { borderBottomLeftRadius: radius, borderBottomRightRadius: radius }}
-      >
+      {/*
+        O invólucro da fotografia não tem transformação própria: ele só recorta
+        a imagem e as camadas de luz. Animar o raio dos cantos aqui obrigava o
+        navegador a repintar e rasterizar a faixa inferior do hero a cada
+        quadro da rolagem — e, com o degradê escuro, o arredondamento nem
+        aparecia. O efeito foi removido; o recorte continua estático.
+      */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
         <motion.div
           className="h-full w-full will-change-transform"
           style={reduce ? undefined : { x: imageX, y: imageY, scale: imageScale }}
@@ -98,7 +101,7 @@ export function Hero({ ready, onReady }: HeroProps) {
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-coal via-coal/55 to-transparent" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-coal/85 via-coal/35 to-transparent" />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-coal/70 to-transparent" />
-      </motion.div>
+      </div>
 
       <motion.div className="absolute inset-0 z-[1] will-change-transform" style={reduce ? undefined : { y: embersScrollY }}>
         <EmberCanvas />

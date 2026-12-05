@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { contact, phoneUrl, site } from '../../content/site'
+import { contact, phoneUrl, sectionIds, site } from '../../content/site'
+import { useActiveSection } from '../../lib/hooks'
 import { EASE } from '../../lib/motion'
 import { usePageScroll } from '../../lib/scroll'
 import { cn, handleAnchorClick } from '../../lib/utils'
@@ -11,10 +12,12 @@ import { Phone } from '../ui/Icons'
 interface NavbarProps {
   /** Cena liberada pelo preloader. */
   ready: boolean
-  active: string
 }
 
-export function Navbar({ ready, active }: NavbarProps) {
+export function Navbar({ ready }: NavbarProps) {
+  // A seção ativa é estado só do cabeçalho: mudar de seção durante a rolagem
+  // não pode re-renderizar o resto da página.
+  const active = useActiveSection(sectionIds)
   const [scrolled, setScrolled] = useState(false)
   const [hovered, setHovered] = useState<string | null>(null)
   const { scrollYProgress } = usePageScroll()
