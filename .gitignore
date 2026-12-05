@@ -1,0 +1,9 @@
+node_modules
+dist
+.vercel
+.DS_Store
+*.local
+.playwright
+.arena
+tsconfig.tsbuildinfo
+*.tsbuildinfo
