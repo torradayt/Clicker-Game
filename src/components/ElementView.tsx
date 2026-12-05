@@ -6,7 +6,8 @@ import { getLoadedImage } from '../lib/images';
 import { shapePath } from '../lib/shapes';
 import { STICKER_PATHS } from '../lib/stickers';
 import { fontCss } from '../lib/defaults';
-import { rgba } from '../lib/color';
+import { rgba, contrastRatio, surfaceColor, readableInk } from '../lib/color';
+import { useBoard } from '../store/boardStore';
 import { useImageReady } from '../hooks/useImageReady';
 
 /* ============================================================
@@ -202,6 +203,14 @@ function TextContent({ el, editing, onCommit, onCancel, selected }: {
   el: BoardElement; editing: boolean; onCommit: (t: string) => void; onCancel: () => void; selected: boolean;
 }) {
   const t = el.text!;
+  const background = useBoard((s) => s.project.background);
+  // keep type legible when the canvas surface is swapped to light paper stock;
+  // 'none' means no backing, so the board surface is what sits behind the type
+  const ink = React.useMemo(() => {
+    if (t.paper === 'label' || t.paper === 'tape') return t.color;
+    const surface = surfaceColor(background);
+    return contrastRatio(t.color, surface) < 1.9 ? readableInk(surface) : t.color;
+  }, [t.color, t.paper, background]);
   const ref = React.useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState(t.content);
 
@@ -219,7 +228,7 @@ function TextContent({ el, editing, onCommit, onCancel, selected }: {
     fontSize: t.fontSize,
     fontWeight: t.fontWeight,
     fontStyle: t.italic ? 'italic' : 'normal',
-    color: t.color,
+    color: ink,
     textAlign: t.align,
     lineHeight: t.lineHeight,
     letterSpacing: t.letterSpacing,

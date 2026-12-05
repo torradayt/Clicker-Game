@@ -19,9 +19,11 @@ import { stopMotionTransform } from './stopmotion';
 import {
   connectionCurve, elementCenter, portPoint,
 } from './geom';
-import { rgba } from './color';
+import { rgba, contrastRatio, surfaceColor, readableInk } from './color';
 
 export interface RenderOptions {
+  /** the project being rendered (set by renderScene) */
+  project?: BoardProject;
   viewport: { width: number; height: number };
   camera: { cx: number; cy: number; zoom: number; rotation: number };
   timeSec: number;
@@ -206,7 +208,7 @@ export function drawElement(ctx: CanvasRenderingContext2D, el: BoardElement, pro
 
   switch (el.type) {
     case 'image': drawImageElement(ctx, el, opts); break;
-    case 'text': drawTextElement(ctx, el, opts); break;
+    case 'text': drawTextElement(ctx, el, project, opts); break;
     case 'shape': drawShapeElement(ctx, el); break;
     case 'sticker': drawStickerElement(ctx, el); break;
   }
@@ -403,9 +405,16 @@ function drawImageElement(ctx: CanvasRenderingContext2D, el: BoardElement, _opts
   }
 }
 
-function drawTextElement(ctx: CanvasRenderingContext2D, el: BoardElement, _opts: RenderOptions) {
+function drawTextElement(ctx: CanvasRenderingContext2D, el: BoardElement, project: BoardProject, _opts: RenderOptions) {
   const t = el.text;
   if (!t) return;
+  // when the board surface changes, keep the type legible (adapt only if the
+  // user's ink and the surface would clash)
+  let ink = t.color;
+  if (project.background && t.paper !== 'label' && t.paper !== 'tape') {
+    const surface = surfaceColor(project.background);
+    if (contrastRatio(ink, surface) < 1.9) ink = readableInk(surface);
+  }
   const w = el.width, h = el.height;
   if (t.paper && t.paper !== 'none') {
     ctx.save();
@@ -451,7 +460,7 @@ function drawTextElement(ctx: CanvasRenderingContext2D, el: BoardElement, _opts:
     ctx.restore();
   }
 
-  ctx.fillStyle = t.color;
+  ctx.fillStyle = ink;
   let y = -h / 2;
   for (const line of lines) {
     drawSpacedText(ctx, line, x, y, t.letterSpacing);

@@ -32,6 +32,35 @@ export function readableInk(bg: string): string {
   return luminance(bg) > 0.55 ? '#201d18' : '#f7f2e7';
 }
 
+/** WCAG-ish contrast ratio between two colours (1..21). */
+export function contrastRatio(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const { r, g, b: bl } = hexToRgb(hex);
+    const ch = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(bl);
+  };
+  const l1 = lum(a), l2 = lum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/**
+ * Representative surface colour of the board behind an element, so text can
+ * stay legible when the user swaps the canvas to a light paper or a dark ink.
+ */
+export function surfaceColor(bg: {
+  mode: 'solid' | 'gradient' | 'texture';
+  color: string;
+  gradient: { from: string; to: string };
+}): string {
+  if (bg.mode === 'solid') return bg.color;
+  if (bg.mode === 'gradient') return mixHex(bg.gradient.from, bg.gradient.to, 0.5);
+  // textured surfaces are all light paper stocks in this library
+  return '#ece4d4';
+}
+
 export const PALETTE = {
   paper: '#f4efe4',
   paper2: '#ece4d4',
