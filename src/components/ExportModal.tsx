@@ -52,12 +52,14 @@ export function ExportModal() {
     const dpr = window.devicePixelRatio || 1;
     c.width = 480 * dpr; c.height = 270 * dpr;
     const ctx = c.getContext('2d')!;
-    let raf = 0, t0 = performance.now(), alive = true;
+    let raf = 0, t0 = performance.now(), alive = true, lastUi = -1;
     void preloadSceneImages(project).then(() => prepareAllStickers(project.elements));
     const loop = () => {
       if (!alive) return;
       const t = ((performance.now() - t0) / 1000) % Math.max(1, plan.duration);
-      setPreviewTime(t);
+      // the canvas animates at 60fps, but React state only needs a coarse tick —
+      // re-rendering the modal every frame starves the encoder during export
+      if (t - lastUi > 0.12 || t < lastUi) { lastUi = t; setPreviewTime(t); }
       const cam = sampleFrame(plan, project, t);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderScene(ctx, project, {

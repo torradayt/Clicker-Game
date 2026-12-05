@@ -76,7 +76,47 @@ export function applyTransform(ctx: CanvasRenderingContext2D, t: SceneTransform)
 
 /* ---------------- background ---------------- */
 
+/* The board surface (gradient + paper tooth + texture + vignette) is static for
+   a given project/export size, but costs hundreds of milliseconds to paint with
+   CanvasPattern fills. Cache it once per signature: preview and MP4 export share
+   the cache, which is what makes a 1000-frame encode practical. */
+let bgCache: { key: string; canvas: HTMLCanvasElement } | null = null;
+let grainCache: { key: string; canvas: HTMLCanvasElement } | null = null;
+
+function backgroundKey(project: BoardProject, width: number, height: number): string {
+  const bg = project.background;
+  return [
+    width, height, bg.mode, bg.color, bg.vignette,
+    bg.gradient.from, bg.gradient.to, bg.gradient.angle, bg.gradient.style,
+    bg.texture.id, bg.texture.intensity, bg.texture.opacity, bg.texture.scale,
+    bg.texture.rotation, bg.texture.repeat, bg.texture.blend,
+    bg.texture.overlayAlpha, bg.texture.overlayColor,
+  ].join('|');
+}
+
 export function drawBackground(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
+  const { width, height } = opts.viewport;
+  const key = backgroundKey(project, width, height);
+  if (bgCache && bgCache.key === key) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(bgCache.canvas, 0, 0);
+    ctx.restore();
+    return;
+  }
+  const off = document.createElement('canvas');
+  off.width = Math.max(1, Math.round(width));
+  off.height = Math.max(1, Math.round(height));
+  const bctx = off.getContext('2d')!;
+  paintBackground(bctx, project, { ...opts, viewport: { width, height } });
+  bgCache = { key, canvas: off };
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(off, 0, 0);
+  ctx.restore();
+}
+
+function paintBackground(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
   const { width, height } = opts.viewport;
   const bg = project.background;
   ctx.save();
@@ -737,11 +777,22 @@ function drawArrowHead(ctx: CanvasRenderingContext2D, conn: Connection, p0: Poin
 
 /* ---------------- full scene ---------------- */
 
-export async function preloadSceneImages(project: BoardProject): Promise<void> {
+export async function preloadSceneImages(project: BoardProject, timeoutMs = 8000): Promise<void> {
   const sources = project.elements
     .filter((e) => e.type === 'image' && e.image?.src)
     .map((e) => e.image!.src);
-  await Promise.all(sources.map((s) => loadImage(s).catch(() => null)));
+  if (!sources.length) return;
+  // An export must never hang on one stubborn asset: load what we can, and let
+  // the renderer fall back to its placeholder for anything still pending.
+  let timer: number | undefined;
+  const deadline = new Promise<void>((resolve) => {
+    timer = window.setTimeout(resolve, timeoutMs);
+  });
+  await Promise.race([
+    Promise.all(sources.map((s) => loadImage(s).catch(() => null))).then(() => undefined),
+    deadline,
+  ]);
+  if (timer !== undefined) window.clearTimeout(timer);
 }
 
 export function renderScene(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
@@ -822,13 +873,20 @@ export function drawFinish(ctx: CanvasRenderingContext2D, opts: RenderOptions) {
   if ((opts.grain ?? 0) > 0.001) {
     const tile = getImageOverlay('grain');
     if (tile) {
-      const pattern = makePattern(ctx, tile, { scale: Math.max(width, height) / 700, rotation: 0, repeat: 1 });
-      if (pattern) {
-        ctx.globalCompositeOperation = 'overlay';
-        ctx.globalAlpha = opts.grain ?? 0;
-        ctx.fillStyle = pattern;
-        ctx.fillRect(0, 0, width, height);
+      // Cache the grain film as a bitmap: creating a CanvasPattern and filling a
+      // 4K rect every frame is one of the most expensive operations in an export.
+      const gk = `${width}x${height}|${tile.width}`;
+      if (!grainCache || grainCache.key !== gk) {
+        const off = document.createElement('canvas');
+        off.width = width; off.height = height;
+        const octx = off.getContext('2d')!;
+        const pattern = makePattern(octx, tile, { scale: Math.max(width, height) / 700, rotation: 0, repeat: 1 });
+        if (pattern) { octx.fillStyle = pattern; octx.fillRect(0, 0, width, height); }
+        grainCache = { key: gk, canvas: off };
       }
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = opts.grain ?? 0;
+      ctx.drawImage(grainCache.canvas, 0, 0);
     }
   }
   ctx.restore();

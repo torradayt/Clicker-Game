@@ -59,9 +59,14 @@ export async function exportVideo(project: BoardProject, opts: ExportOptions): P
   const width = even(res.w), height = even(res.h);
 
   opts.onProgress({ phase: 'preparing', frame: 0, totalFrames: 0, percent: 0, message: 'Loading images and stickers…' });
-  await preloadSceneImages(project);
-  await prepareAllStickers(project.elements);
-  if (document.fonts?.ready) await document.fonts.ready;
+  // every preparation step is bounded: a single stubborn asset must never
+  // prevent the film from encoding (the renderer falls back to placeholders)
+  const guard = async <T,>(work: Promise<T>, ms: number): Promise<void> => {
+    await Promise.race([work.then(() => undefined).catch(() => undefined), new Promise<void>((r) => setTimeout(r, ms))]);
+  };
+  await guard(preloadSceneImages(project), 9000);
+  await guard(prepareAllStickers(project.elements), 9000);
+  await guard(Promise.resolve(document.fonts?.ready), 4000);
 
   const plan = buildPlan(project, { width, height });
   const duration = plan.duration;
@@ -130,12 +135,32 @@ export async function exportVideo(project: BoardProject, opts: ExportOptions): P
     const started = performance.now();
     let lastYield = performance.now();
     let maxQueue = 0;
-    const drainTo = async (limit: number) => {
+    // Software encoders (no hardware H.264) can take hundreds of ms per frame;
+    // `encodeQueueSize` is the only signal that work is still happening, so the
+    // drain loop reports progress too instead of letting the UI look frozen.
+    let framesOut = 0;
+    const drainTo = async (limit: number, baseFrame: number) => {
       let guard = 0;
-      while (encoder.encodeQueueSize > limit && guard++ < 4000) {
-        await new Promise((r) => setTimeout(r, 2));
+      let lastReport = 0;
+      while (encoder.encodeQueueSize > limit && guard++ < 20000) {
+        const now = performance.now();
+        if (now - lastReport > 250) {
+          lastReport = now;
+          const doneApprox = Math.max(0, baseFrame - encoder.encodeQueueSize);
+          opts.onProgress({
+            phase: 'encoding',
+            frame: Math.min(totalFrames, doneApprox),
+            totalFrames,
+            percent: Math.min(98, (doneApprox / totalFrames) * 100),
+            message: `Encoding frame ${Math.min(totalFrames, doneApprox)} of ${totalFrames}`,
+          });
+          if (opts.signal?.cancelled) { encoder.close(); throw new Error('cancelled'); }
+        }
+        await new Promise((r) => setTimeout(r, 8));
       }
+      framesOut++;
     };
+    opts.onProgress({ phase: 'rendering', frame: 0, totalFrames, percent: 0, message: `Rendering frame 1 of ${totalFrames}` });
     for (let frame = 0; frame < totalFrames; frame++) {
       if (opts.signal?.cancelled) {
         encoder.close();
@@ -151,7 +176,7 @@ export async function exportVideo(project: BoardProject, opts: ExportOptions): P
       videoFrame.close();
       maxQueue = Math.max(maxQueue, encoder.encodeQueueSize);
 
-      if (encoder.encodeQueueSize > HARDWARE_PACE) await drainTo(HARDWARE_PACE);
+      if (encoder.encodeQueueSize > HARDWARE_PACE) await drainTo(HARDWARE_PACE, frame + 1);
 
       const pct = ((frame + 1) / totalFrames) * 100;
       if (frame % 2 === 0 || frame === totalFrames - 1) {
@@ -169,7 +194,7 @@ export async function exportVideo(project: BoardProject, opts: ExportOptions): P
         lastYield = performance.now();
       }
     }
-    await drainTo(0);
+    await drainTo(0, totalFrames);
 
     opts.onProgress({ phase: 'muxing', frame: totalFrames, totalFrames, percent: 99, message: 'Finalizing MP4…' });
     // flush only needs to emit the last in-flight frames now

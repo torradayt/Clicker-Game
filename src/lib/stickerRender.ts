@@ -29,17 +29,29 @@ export function prepareSticker(asset: string, color: string): Promise<HTMLCanvas
   if (hit) return Promise.resolve(hit);
   if (pending.has(key)) return pending.get(key)!;
   const task = new Promise<HTMLCanvasElement | null>((resolve) => {
+    let settled = false;
+    const done = (value: HTMLCanvasElement | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      pending.delete(key);
+      resolve(value);
+    };
+    // never let a stuck decode block preview or an export
+    const timer = window.setTimeout(() => done(null), 4000);
     const img = new Image();
     const svg = svgFor(asset, color);
     img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d')!;
-      ctx.drawImage(img, 0, 0, 512, 512);
-      cache.set(key, c);
-      resolve(c);
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(img, 0, 0, 512, 512);
+        cache.set(key, c);
+        done(c);
+      } catch { done(null); }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => done(null);
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
   pending.set(key, task);
