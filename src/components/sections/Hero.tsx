@@ -107,8 +107,14 @@ export function Hero({ ready, onReady }: HeroProps) {
         <EmberCanvas />
       </motion.div>
 
+      {/*
+        O conteúdo do hero é uma camada própria: a opacidade e o deslocamento
+        ligados à rolagem passam a ser resolvidos pelo compositor. Sem isso,
+        cada quadro da rolagem repintava e rasterizava de novo todo o bloco
+        de texto do hero.
+      */}
       <motion.div
-        className="container-x relative z-10"
+        className="container-x relative z-10 will-change-[transform,opacity]"
         style={reduce ? undefined : { opacity: contentOpacity, x: contentX, y: contentY }}
       >
         <motion.div
