@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { sectionIds, site } from './content/site'
 import { useActiveSection } from './lib/hooks'
+import { documentTop, subscribe } from './lib/scroll'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth'
 import { BackToTop } from './components/layout/BackToTop'
 import { Booking } from './components/layout/Booking'
@@ -41,28 +42,28 @@ export default function App() {
   // Barra de ações do mobile: depois do hero, antes de o rodapé entrar na tela.
   useEffect(() => {
     let raf = 0
+    let footerTop = Number.POSITIVE_INFINITY
 
     const update = () => {
-      const footer = document.querySelector('footer')
+      raf = 0
       const pastHero = window.scrollY > window.innerHeight * 0.6
-      const footerTop = footer ? footer.getBoundingClientRect().top : Number.POSITIVE_INFINITY
-      const next = pastHero && footerTop > window.innerHeight
+      const next = pastHero && footerTop > window.scrollY + window.innerHeight
       setActionsVisible((current) => (current === next ? current : next))
     }
 
-    const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(update)
+    // A posição do rodapé é medida uma única vez: rolar não força layout.
+    const measure = () => {
+      const footer = document.querySelector('footer')
+      footerTop = footer ? documentTop(footer) : Number.POSITIVE_INFINITY
+      update()
     }
 
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
     }
+
+    measure()
+    return subscribe({ measure, update: onScroll })
   }, [])
 
   const navigateLightbox = useCallback((direction: 1 | -1) => {

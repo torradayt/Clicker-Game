@@ -1,8 +1,9 @@
 import { useRef } from 'react'
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useInView, useReducedMotion, useTransform } from 'framer-motion'
 import { contact, maps, phoneUrl, site } from '../../content/site'
 import { useReveal } from '../../lib/hooks'
 import { EASE } from '../../lib/motion'
+import { useScrollProgress } from '../../lib/scroll'
 import { Button } from '../ui/Button'
 import { Phone, WhatsApp } from '../ui/Icons'
 import { Parallax } from '../ui/Parallax'
@@ -20,7 +21,7 @@ export function CallToAction({ onReserve }: CallToActionProps) {
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, amount: 0.3 })
   const [actionsRef, actionsInView] = useReveal<HTMLDivElement>(0.4)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scrollYProgress = useScrollProgress(ref)
   const y = useTransform(scrollYProgress, [0, 1], ['-10%', '10%'])
 
   return (

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion, useSpring } from 'framer-motion'
 import { contact, phoneUrl, site } from '../../content/site'
 import { EASE } from '../../lib/motion'
+import { usePageScroll } from '../../lib/scroll'
 import { cn, handleAnchorClick } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { FlameEmblem } from '../ui/FlameEmblem'
@@ -16,7 +17,7 @@ interface NavbarProps {
 export function Navbar({ ready, active }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [hovered, setHovered] = useState<string | null>(null)
-  const { scrollYProgress } = useScroll()
+  const { scrollYProgress } = usePageScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 32, restDelta: 0.001 })
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export function Navbar({ ready, active }: NavbarProps) {
       {/* Indicador de progresso de rolagem */}
       <motion.div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gold"
+        className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gold will-change-transform"
         style={{ scaleX: progress }}
       />
 

@@ -1,8 +1,9 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { address, contact, hours, price, rating, site } from '../../content/site'
 import { useFinePointer, useOpenStatus } from '../../lib/hooks'
 import { EASE, fadeIn, fadeUp, stagger } from '../../lib/motion'
+import { LEAVE, useScrollProgress } from '../../lib/scroll'
 import { handleAnchorClick } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { EmberCanvas } from '../ui/EmberCanvas'
@@ -30,7 +31,7 @@ export function Hero({ ready, onReady }: HeroProps) {
   const status = useOpenStatus()
   const interactive = finePointer && !reduce
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const scrollYProgress = useScrollProgress(ref, LEAVE)
   // A escala acompanha o deslocamento para que as bordas nunca fiquem à mostra.
   const imageScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '8%'])
   const imageScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.22])

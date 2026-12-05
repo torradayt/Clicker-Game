@@ -4,12 +4,12 @@ import {
   useAnimationFrame,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
   useVelocity,
 } from 'framer-motion'
 import { site } from '../../content/site'
+import { usePageScroll } from '../../lib/scroll'
 import { cn } from '../../lib/utils'
 
 const COPIES = 3
@@ -23,7 +23,7 @@ export function Marquee() {
   const third = useRef(1)
   const reduce = useReducedMotion()
   const x = useMotionValue(0)
-  const { scrollY, scrollYProgress } = useScroll()
+  const { scrollY, scrollYProgress } = usePageScroll()
   const velocity = useVelocity(scrollY)
   const smoothVelocity = useSpring(velocity, { damping: 55, stiffness: 380 })
   const direction = useRef(1)

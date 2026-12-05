@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useInView } from 'framer-motion'
 import { getOpenStatus, type OpenStatus } from '../content/site'
+import { documentTop, subscribe } from './scroll'
 import { setSmoothScrollLocked } from './smooth'
 
 /** Media query reativa (SSR-safe). */
@@ -37,43 +38,51 @@ export const useFinePointer = (): boolean => useMediaQuery('(hover: hover) and (
 
 /**
  * Seção ativa com base na posição de rolagem.
- * Usa rAF para manter 60 FPS e evita re-renderizações desnecessárias.
+ * A posição das seções é medida uma única vez (e refeita quando a página
+ * muda de tamanho), então rolar não força recálculo de layout. Usa rAF para
+ * manter 60 FPS e evita re-renderizações desnecessárias.
  */
 export function useActiveSection(ids: readonly string[], anchor = 0.38): string {
   const [active, setActive] = useState<string>(ids[0] ?? '')
 
   useEffect(() => {
     let raf = 0
+    let tops: number[] = []
+    let limit = 0
+
+    const measure = () => {
+      tops = ids.map((id) => {
+        const el = document.getElementById(id)
+        return el ? documentTop(el) : Number.POSITIVE_INFINITY
+      })
+      limit = document.documentElement.scrollHeight
+      update()
+    }
 
     const update = () => {
+      raf = 0
       const probe = window.scrollY + window.innerHeight * anchor
       let current = ids[0] ?? ''
 
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        const top = el.getBoundingClientRect().top + window.scrollY
-        if (top <= probe) current = id
+      for (let index = 0; index < ids.length; index += 1) {
+        if (tops[index] <= probe) current = ids[index]
       }
 
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      const atBottom = window.innerHeight + window.scrollY >= limit - 4
       if (atBottom) current = ids[ids.length - 1] ?? current
 
       setActive((prev) => (prev === current ? prev : current))
     }
 
     const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(update)
+      if (!raf) raf = requestAnimationFrame(update)
     }
 
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    measure()
+    const unsubscribe = subscribe({ measure, update: onScroll })
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      unsubscribe()
     }
   }, [ids, anchor])
 

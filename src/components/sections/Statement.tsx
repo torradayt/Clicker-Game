@@ -1,6 +1,7 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
+import { motion, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { site } from '../../content/site'
+import { usePageScroll, useScrollProgress } from '../../lib/scroll'
 
 const SIZE = 'text-[clamp(3.4rem,12vw,11rem)] font-bold uppercase leading-[0.92] tracking-[-0.045em]'
 
@@ -12,7 +13,8 @@ const SIZE = 'text-[clamp(3.4rem,12vw,11rem)] font-bold uppercase leading-[0.92]
 export function Statement() {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress, scrollY } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scrollYProgress = useScrollProgress(ref)
+  const { scrollY } = usePageScroll()
   const velocity = useVelocity(scrollY)
   const smooth = useSpring(velocity, { damping: 50, stiffness: 320 })
   const skew = useTransform(smooth, [-1600, 0, 1600], [5, 0, -5])

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useScroll } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { T } from '../../lib/motion'
+import { usePageScroll } from '../../lib/scroll'
 import { scrollToTarget } from '../../lib/smooth'
 import { cn } from '../../lib/utils'
 import { ArrowUp } from '../ui/Icons'
 
 /** Botão voltar ao topo com anel de progresso da rolagem. */
 export function BackToTop({ raised = false }: { raised?: boolean }) {
-  const { scrollYProgress } = useScroll()
+  const { scrollYProgress } = usePageScroll()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {

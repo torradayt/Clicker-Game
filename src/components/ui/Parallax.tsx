@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useReducedMotion, useTransform } from 'framer-motion'
+import { useScrollProgress } from '../../lib/scroll'
 import { cn } from '../../lib/utils'
 
 interface ParallaxProps {
@@ -17,7 +18,7 @@ interface ParallaxProps {
 export function Parallax({ children, speed = 1, className }: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scrollYProgress = useScrollProgress(ref)
   const y = useTransform(scrollYProgress, [0, 1], [speed * 48, -speed * 48])
 
   return (

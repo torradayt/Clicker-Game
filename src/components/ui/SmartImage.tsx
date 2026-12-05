@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useInView, useReducedMotion, useTransform } from 'framer-motion'
 import { photos, type ImageId, type Photo } from '../../content/images'
+import { useScrollProgress } from '../../lib/scroll'
 import { cn } from '../../lib/utils'
 import { EASE, MASKS, SWEEPS, type MaskDirection } from '../../lib/motion'
 
@@ -123,7 +124,7 @@ export function RevealImage({
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, amount: 0.05 })
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const scrollYProgress = useScrollProgress(ref)
   const y = useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`])
   const active = parallax > 0 && !reduce
   // A escala extra cria folga para o deslocamento sem expor as bordas.
