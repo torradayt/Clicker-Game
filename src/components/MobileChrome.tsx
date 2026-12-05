@@ -3,7 +3,7 @@ import {
   MousePointer2, Hand, ImagePlus, Type, Heading1 as HeadingIcon,
   Shapes as ShapesIcon, Sticker, Spline, Eraser, X, ChevronLeft,
   Copy, Trash2, Lock, Unlock, SlidersHorizontal, ArrowUpToLine, ArrowDownToLine,
-  MoreHorizontal,
+  MoreHorizontal, PlusSquare,
 } from 'lucide-react';
 import { useBoard } from '../store/boardStore';
 import type { Tool } from '../types';
@@ -30,6 +30,7 @@ const TOOLS: { id: Tool; icon: React.ReactNode; label: string }[] = [
 export function BottomToolDock({ hidden }: { hidden: boolean }) {
   const tool = useBoard((s) => s.tool);
   const setTool = useBoard((s) => s.setTool);
+  const additive = useBoard((s) => s.additiveSelect);
   const [more, setMore] = React.useState(false);
 
   const pick = (t: Tool) => {
@@ -62,6 +63,15 @@ export function BottomToolDock({ hidden }: { hidden: boolean }) {
               <span>{t.label}</span>
             </button>
           ))}
+          <button
+            className={`mobile-more-item ${additive ? 'active' : ''}`}
+            onClick={() => useBoard.getState().setAdditiveSelect(!additive)}
+            role="menuitemcheckbox"
+            aria-checked={additive}
+          >
+            <PlusSquare size={19} />
+            <span>Multi-select</span>
+          </button>
         </div>
       )}
       <div className="mobile-dock-scroll">
@@ -96,6 +106,7 @@ export function BottomToolDock({ hidden }: { hidden: boolean }) {
 export function SelectionBar({ onEdit }: { onEdit: () => void }) {
   const selection = useBoard((s) => s.selection);
   const elements = useBoard((s) => s.project.elements);
+  const additive = useBoard((s) => s.additiveSelect);
   const count = selection.elementIds.length + selection.connectionIds.length;
   if (!count) return null;
 
@@ -107,6 +118,15 @@ export function SelectionBar({ onEdit }: { onEdit: () => void }) {
     <div className="selection-bar" role="toolbar" aria-label="Selection actions">
       <span className="selection-label">{label}</span>
       <div className="selection-actions">
+        <button
+          className={`icon-btn ${additive ? 'on' : ''}`}
+          onClick={() => useBoard.getState().setAdditiveSelect(!additive)}
+          aria-label="Add to selection"
+          aria-pressed={additive}
+          title="Add to selection"
+        >
+          <PlusSquare size={17} />
+        </button>
         <button className="icon-btn" onClick={onEdit} aria-label="Properties"><SlidersHorizontal size={17} /></button>
         <button className="icon-btn" onClick={() => useBoard.getState().duplicateSelection()} aria-label="Duplicate"><Copy size={17} /></button>
         <button className="icon-btn" onClick={() => useBoard.getState().toggleLock()} aria-label="Lock"><>{allLocked ? <Lock size={17} /> : <Unlock size={17} />}</></button>

@@ -265,7 +265,7 @@
   /* overflow shelf for the secondary tools */
   .mobile-more {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     margin-bottom: 6px;
     padding: 6px;
@@ -339,6 +339,10 @@
   }
   .selection-bar .icon-btn:active { background: rgba(255, 255, 255, 0.14); }
   .selection-bar .icon-btn.danger { color: #f0917a; }
+  .selection-bar .icon-btn.on { background: var(--coral); color: #fff; }
+  /* eight actions + a label is tight on a 320px phone */
+  .selection-actions { gap: 0; }
+  .selection-bar .icon-btn { width: 36px; height: 38px; }
 
   /* Properties sheet */
   /* fixed, not absolute: a fixed parent (.app) would otherwise let the

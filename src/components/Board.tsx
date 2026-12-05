@@ -394,13 +394,20 @@ export function Board() {
       return;
     }
 
-    const addToSelection = e.shiftKey || e.metaKey || e.ctrlKey;
+    // Touch has no modifier keys: the selection bar exposes an explicit
+    // "add to selection" toggle that mirrors shift-click.
+    const addToSelection = e.shiftKey || e.metaKey || e.ctrlKey || (e.pointerType === 'touch' && state.additiveSelect);
     if (addToSelection) {
-      if (selectedSet.has(el.id)) {
-        state.select(selection.elementIds.filter((id) => id !== el.id));
+      // The tap fired touchTap() above, which can already have toggled this
+      // element — always decide from the live selection, never the snapshot.
+      const live = useBoard.getState();
+      const liveSel = live.selection;
+      const wasSelected = liveSel.elementIds.includes(el.id);
+      if (wasSelected && (selectedSet.has(el.id) || e.pointerType === 'touch')) {
+        live.select(liveSel.elementIds.filter((id) => id !== el.id));
         return;
       }
-      state.select([...selection.elementIds, el.id]);
+      live.select([...liveSel.elementIds, el.id]);
     } else if (!selectedSet.has(el.id)) {
       state.select([el.id]);
     } else if (state.selection.elementIds.length > 1) {

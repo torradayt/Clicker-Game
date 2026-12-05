@@ -30,6 +30,8 @@ interface BoardState {
   project: BoardProject;
   selection: SelectionState;
   tool: Tool;
+  /** touch multi-select: taps add to the selection instead of replacing it */
+  additiveSelect: boolean;
   view: ViewState;
   saveStatus: 'saved' | 'saving' | 'dirty';
   dirty: boolean;
@@ -62,6 +64,7 @@ interface BoardState {
   setPreviewTime: (t: number) => void;
   setPreviewStartAt: (t: number) => void;
   select: (elementIds: string[], connectionIds?: string[]) => void;
+  setAdditiveSelect: (on: boolean) => void;
   toggleSelect: (id: string, type: 'element' | 'connection') => void;
   clearSelection: () => void;
   setProject: (p: BoardProject) => void;
@@ -169,10 +172,12 @@ export const useBoard = create<BoardState>((set, get) => {
     propertiesTab: null,
     onboardingStep: -1,
     spacePan: false,
+    additiveSelect: false,
     focusRenameId: null,
     undoStack: [],
     redoStack: [],
 
+    setAdditiveSelect: (on) => set({ additiveSelect: on }),
     setTool: (t) => set({ tool: t, contextMenu: null }),
     setView: (patch) => set((s) => ({ view: { ...s.view, ...patch } })),
     panBy: (dx, dy) => set((s) => ({ view: { ...s.view, x: s.view.x + dx, y: s.view.y + dy } })),
