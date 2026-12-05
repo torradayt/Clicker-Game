@@ -25,6 +25,8 @@ export interface RenderOptions {
   /** the project being rendered (set by renderScene) */
   project?: BoardProject;
   viewport: { width: number; height: number };
+  /** canvas pixels per CSS pixel: 1 for export, 2-3 on retina screens */
+  pixelRatio?: number;
   camera: { cx: number; cy: number; zoom: number; rotation: number };
   timeSec: number;
   /** draw the infinite background texture + gradient */
@@ -83,6 +85,12 @@ export function applyTransform(ctx: CanvasRenderingContext2D, t: SceneTransform)
 let bgCache: { key: string; canvas: HTMLCanvasElement } | null = null;
 let grainCache: { key: string; canvas: HTMLCanvasElement } | null = null;
 
+/** Canvas pixels per CSS pixel for cached layers. */
+function drawRatio(opts: RenderOptions): number {
+  const r = opts.pixelRatio ?? 1;
+  return Number.isFinite(r) && r > 0 ? Math.min(4, Math.max(1, r)) : 1;
+}
+
 function backgroundKey(project: BoardProject, width: number, height: number): string {
   const bg = project.background;
   return [
@@ -96,31 +104,29 @@ function backgroundKey(project: BoardProject, width: number, height: number): st
 
 export function drawBackground(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
   const { width, height } = opts.viewport;
-  const key = backgroundKey(project, width, height);
-  if (bgCache && bgCache.key === key) {
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(bgCache.canvas, 0, 0);
-    ctx.restore();
-    return;
+  const ratio = drawRatio(opts);
+  const key = `${backgroundKey(project, width, height)}@${ratio}`;
+  if (!bgCache || bgCache.key !== key) {
+    const off = document.createElement('canvas');
+    off.width = Math.max(1, Math.round(width * ratio));
+    off.height = Math.max(1, Math.round(height * ratio));
+    const bctx = off.getContext('2d')!;
+    // paint in CSS pixels, at device resolution
+    bctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    paintBackground(bctx, project, { ...opts, viewport: { width, height } });
+    bgCache = { key, canvas: off };
   }
-  const off = document.createElement('canvas');
-  off.width = Math.max(1, Math.round(width));
-  off.height = Math.max(1, Math.round(height));
-  const bctx = off.getContext('2d')!;
-  paintBackground(bctx, project, { ...opts, viewport: { width, height } });
-  bgCache = { key, canvas: off };
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(off, 0, 0);
-  ctx.restore();
+  // Draw through the caller's transform so the cache lands in the right
+  // coordinate space whether the canvas is 1x (export) or 2x/3x (retina).
+  ctx.drawImage(bgCache.canvas, 0, 0, width, height);
 }
 
 function paintBackground(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
   const { width, height } = opts.viewport;
   const bg = project.background;
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Never reset the transform here: the caller may have established a
+  // device-pixel-ratio scale (2x/3x on retina, 1x for export).
 
   if (bg.mode === 'solid') {
     ctx.fillStyle = bg.color;
@@ -797,9 +803,14 @@ export async function preloadSceneImages(project: BoardProject, timeoutMs = 8000
 
 export function renderScene(ctx: CanvasRenderingContext2D, project: BoardProject, opts: RenderOptions) {
   const { width, height } = opts.viewport;
+  const ratio = drawRatio(opts);
   ctx.save();
+  // The backing store is `ratio` times the CSS box. Clear it in device
+  // pixels, then establish a CSS-pixel coordinate system so every layer
+  // (background cache, grain, elements) keeps drawing in one space.
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, width, height);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   if (opts.withBackground !== false) drawBackground(ctx, project, opts);
 
   const t = sceneTransform(opts);
@@ -875,18 +886,23 @@ export function drawFinish(ctx: CanvasRenderingContext2D, opts: RenderOptions) {
     if (tile) {
       // Cache the grain film as a bitmap: creating a CanvasPattern and filling a
       // 4K rect every frame is one of the most expensive operations in an export.
-      const gk = `${width}x${height}|${tile.width}`;
+      const gr = drawRatio(opts);
+      const gk = `${width}x${height}|${tile.width}|${gr}`;
       if (!grainCache || grainCache.key !== gk) {
         const off = document.createElement('canvas');
-        off.width = width; off.height = height;
+        off.width = Math.max(1, Math.round(width * gr));
+        off.height = Math.max(1, Math.round(height * gr));
         const octx = off.getContext('2d')!;
+        octx.setTransform(gr, 0, 0, gr, 0, 0);
         const pattern = makePattern(octx, tile, { scale: Math.max(width, height) / 700, rotation: 0, repeat: 1 });
         if (pattern) { octx.fillStyle = pattern; octx.fillRect(0, 0, width, height); }
         grainCache = { key: gk, canvas: off };
       }
+      ctx.save();
       ctx.globalCompositeOperation = 'overlay';
       ctx.globalAlpha = opts.grain ?? 0;
-      ctx.drawImage(grainCache.canvas, 0, 0);
+      ctx.drawImage(grainCache.canvas, 0, 0, width, height);
+      ctx.restore();
     }
   }
   ctx.restore();

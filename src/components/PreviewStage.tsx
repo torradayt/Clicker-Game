@@ -105,9 +105,9 @@ export function PreviewStage() {
     const ctx = canvas.getContext('2d')!;
     const cam = sampleFrame(p, useBoard.getState().project, time);
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     renderScene(ctx, useBoard.getState().project, {
       viewport: { width: w, height: h },
+      pixelRatio: dpr,
       camera: { cx: cam.cx, cy: cam.cy, zoom: cam.zoom, rotation: cam.rotation },
       timeSec: time,
       withBackground: true,
